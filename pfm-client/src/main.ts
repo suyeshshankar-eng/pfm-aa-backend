@@ -12,6 +12,7 @@ import { fetchChain, runViaAirlock, RunFailedError, type Evidence } from "./tran
 import { relayLogin } from "./transport/relay";
 import { createStore } from "./state/store";
 import { initialState, reduce, type Action, type AppState } from "./state/app";
+import { POC_SKIP_HARDWARE_CHECK } from "./selfuse/poc";
 import { DEFAULTS, type Config } from "./state/config";
 import { createController } from "./state/controller";
 import type { VerifiedAttestation } from "./selfuse/evidence";
@@ -64,18 +65,16 @@ async function main() {
   attestedTrustIn.value = cfg.attestedTrust;
   const attestedDebugIn = el("input", { type: "checkbox" });
   attestedDebugIn.checked = cfg.attestedAllowDebug;
-  const attestedSkipIn = el("input", { type: "checkbox" });
-  attestedSkipIn.checked = cfg.attestedSkipHardware;
   const attestedBox = el("div", {},
-    el("div", { class: "banner" }, "Design only, not permitted today: ReBIT §5.3 requires on-device keys and decryption. This mode follows Sahamati's draft proposal. Nothing is requested from the AA before you confirm what was verified. Over HTTPS, hardware evidence cannot be verified in this build (no TDX/vTPM verifier), so the mock is the only path that completes unless you tick the PoC bypass below (sandbox only)."),
+    el("div", { class: "banner" }, "Design only, not permitted today: ReBIT §5.3 requires on-device keys and decryption. This mode follows Sahamati's draft proposal. Nothing is requested from the AA before you confirm what was verified. Over HTTPS, hardware evidence cannot be verified in this build (no TDX/vTPM verifier), so the mock is the only path that completes (a PoC build skips the check; see the banner below when it does)."),
     el("label", {}, "AA backend session API URL", attestedUrlIn),
     el("label", {}, "Trust material (key-list signer and the signed approved list)", attestedTrustIn),
     el("label", {}, el("span", {}, attestedDebugIn, " Accept a debug TD (sandbox only; a production app must not)")),
-    el("label", {}, el("span", {}, attestedSkipIn, " PoC: skip the hardware evidence check (sandbox bundles only; a later build adds the verifier)")));
+    ...(POC_SKIP_HARDWARE_CHECK ? [el("div", { class: "banner" }, "PoC build: the enclave's hardware evidence is NOT verified on this device (sandbox bundles only). A later build adds the verifier.")] : []));
 
-  const readConfig = (): Config => ({ mode: mode.value as Config["mode"], env: env.value as Env, partner: partner.value.trim(), relayUrl: relayIn.value.trim(), attestedUrl: attestedUrlIn.value.trim(), attestedTrust: attestedTrustIn.value.trim(), attestedAllowDebug: attestedDebugIn.checked, attestedSkipHardware: attestedSkipIn.checked });
+  const readConfig = (): Config => ({ mode: mode.value as Config["mode"], env: env.value as Env, partner: partner.value.trim(), relayUrl: relayIn.value.trim(), attestedUrl: attestedUrlIn.value.trim(), attestedTrust: attestedTrustIn.value.trim(), attestedAllowDebug: attestedDebugIn.checked });
   const onConfig = () => ctl.setConfig(readConfig());
-  for (const i of [mode, env, partner, relayIn, attestedUrlIn, attestedTrustIn, attestedDebugIn, attestedSkipIn]) i.addEventListener("change", onConfig);
+  for (const i of [mode, env, partner, relayIn, attestedUrlIn, attestedTrustIn, attestedDebugIn]) i.addEventListener("change", onConfig);
   tokenIn.addEventListener("input", () => { s.token = tokenIn.value; });
   bundleIn.addEventListener("input", () => { s.bundleText = bundleIn.value; });
   accessIn.addEventListener("input", () => { s.accessKey = accessIn.value; });
