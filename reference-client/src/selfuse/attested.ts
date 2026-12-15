@@ -14,7 +14,7 @@
  *   8   the AA binds the enclave's device key to this consent and run           aa.bind           ← Saafe
  *   9   consent id and binding to the run                                       enclave.handIn
  *  10-13 the enclave checks the binding and consent, fetches as the bound       (inside the run)
- *       device, masks, runs the agent, seals the answer to the reply key
+ *       device, runs the agent, seals the answer to the reply key
  *  14   open it on this device; fetch the access record                         hpke.open, enclave.accessRecord
  *
  * The two interfaces below are the integration surface. `SelfUseAa` is Saafe's: its existing self-use

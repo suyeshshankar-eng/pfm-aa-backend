@@ -148,7 +148,7 @@ information. **Design only, not permitted today** (T2/T3 in the table above).
   8    AA           binds the device key the attested bundle names, for its run      SelfUseAa.bind           ← Saafe
   9    app          consent id + binding to the run                                  EnclaveClient.handIn
  10-13 enclave      checks binding and consent, fetches as the bound device,        mock: src/mock/attestedEnclave.ts
-                    masks, runs the agent, seals to the reply key, keys zeroised
+                    runs the agent, seals to the reply key, keys zeroised
  14    app          opens the Airlock envelope with its session key; fetches         src/selfuse/hpke.ts, answer.ts
                     the access record
 ```
