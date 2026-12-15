@@ -3,8 +3,8 @@
 # imports the app's envelope, Pub/Sub and mock-enclave code.
 FROM oven/bun:1.3-slim
 WORKDIR /app
-# The only runtime dependency (used by the shared mock enclave / sealing code).
-RUN mkdir pfm-client && printf '{"name":"pfm-shared","private":true,"dependencies":{"jose":"6.2.15"}}' > pfm-client/package.json \
+# Runtime deps of the shared app code the backend imports: jose, and the HPKE packages (self-use mock enclave).
+RUN mkdir pfm-client && printf '{"name":"pfm-shared","private":true,"dependencies":{"jose":"6.2.15","@hpke/core":"1.7.3","@hpke/chacha20poly1305":"1.6.3","@hpke/dhkem-x25519":"1.6.3"}}' > pfm-client/package.json \
  && cd pfm-client && bun install --production
 # Airlock mode's HPKE open needs @noble/ciphers (Bun's node:crypto has no chacha20-poly1305).
 COPY pfm-fiu-backend/package.json pfm-fiu-backend/bun.lock ./pfm-fiu-backend/
