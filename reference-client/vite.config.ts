@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 // @ts-expect-error type error without @types/node package
 import process from "node:process";
 const host = process.env.TAURI_DEV_HOST;
+if (process.env.VITE_POC_SKIP_HARDWARE_CHECK === "true") console.warn("\n*** PoC build: the device-side hardware evidence check is SKIPPED (sandbox only). Do not ship. ***\n");
 
 // https://vite.dev/config/
 export default defineConfig(() => ({

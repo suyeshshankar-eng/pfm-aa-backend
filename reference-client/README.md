@@ -111,11 +111,18 @@ Limits, stated plainly:
 
 ## PoC: bypassing the hardware evidence check
 
-The device-side TDX/vTPM verifier is a later build. For the PoC, tick "PoC: skip the hardware
-evidence check" (config `attestedSkipHardware`, policy `hardwareCheck: "skip-poc"`). It accepts
-sandbox bundles only, still checks the bundle form, reply key and fetch-key expiry, and marks the
-result `hardwareVerified = false`, shown as NOT VERIFIED. Vector `07` covers it. A production build
-must not enable it.
+The device-side TDX/vTPM verifier is a later build. For the PoC, build the app with a flag:
+
+```sh
+VITE_POC_SKIP_HARDWARE_CHECK=true bunx tauri android build --apk --target aarch64   # or: bun run build:poc
+```
+
+The flag is read at build time (`src/selfuse/poc.ts`); there is no setting or stored config that
+turns it on in a running app, and without it the https path verifies as before. When on, the https
+attested path skips the hardware evidence check (policy `hardwareCheck: "skip-poc"`), accepts sandbox
+bundles only, still checks the bundle form, reply key and fetch-key expiry, marks the result
+`hardwareVerified = false` and shows it as NOT VERIFIED, with a banner in the app. Vector `07` covers
+it. A production build must not set the flag.
 
 ## Attested self-use mode ("Attested enclave")
 

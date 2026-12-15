@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "tauri": "tauri",
     "typecheck": "tsc --noEmit",
+    "build:poc": "VITE_POC_SKIP_HARDWARE_CHECK=true tsc && VITE_POC_SKIP_HARDWARE_CHECK=true vite build",
     "test": "bun test"
   },
   "dependencies": {

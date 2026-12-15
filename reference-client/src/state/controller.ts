@@ -23,7 +23,9 @@ import { buildDeltaRequest, loadLedger, mergeDelta, saveLedger, type Ledger, emp
 import type { Store } from "./store";
 import { SELF_USE_DATA_LIFE_MS, expired, fixtureSource, ingest, purge, type RecordSource } from "./selfUse";
 import { recordFetch } from "./cadence";
-import { AttestationError, pocPolicy, unavailableVerifier, type AttestationPolicy, type VerifiedAttestation } from "../selfuse/evidence";
+import { httpAttestedPolicy } from "../selfuse/policy";
+import { POC_SKIP_HARDWARE_CHECK } from "../selfuse/poc";
+import { AttestationError, type AttestationPolicy, type VerifiedAttestation } from "../selfuse/evidence";
 import { DeclinedError, ReplyError, openSealedReply, runAttestedSelfUse, type AccessRecord, type EnclaveClient, type SelfUseAa } from "../selfuse/attested";
 import type { Envelope } from "../selfuse/hpke";
 import { createHttpEnclaveClient } from "../selfuse/http";
@@ -67,6 +69,8 @@ export interface ControllerDeps {
   attested?: (cfg: Config) => Promise<AttestedParties>;
   /** Attested self-use, step 6: show the customer what was verified and get a yes/no. Required for mode "attested". */
   confirmAttestation?: (v: VerifiedAttestation) => Promise<boolean>;
+  /** Test seam for the build-time PoC switch (selfuse/poc.ts). Default: how this app was built. */
+  pocSkipHardware?: boolean;
 }
 
 export function createController(d: ControllerDeps) {
@@ -120,23 +124,13 @@ export function createController(d: ControllerDeps) {
       const m = await createMockAttested({ now: () => now().getTime() });
       return { enclave: m.enclave, aa: m.aa, policy: { ...m.policy, requireNonDebug: !cfg.attestedAllowDebug } };
     }
-    if (cfg.attestedSkipHardware) {
-      // PoC: the hardware evidence is not checked (integration guide, package D, is a later build). Sandbox bundles only.
-      const m = await createMockAttested({ now: () => now().getTime() });
-      return { enclave: createHttpEnclaveClient({ baseUrl: cfg.attestedUrl.trim() }), aa: m.aa, policy: pocPolicy(() => now().getTime()) };
-    }
-    let trust: { listSigner?: unknown; approvedList?: unknown };
-    try {
-      trust = JSON.parse(cfg.attestedTrust);
-    } catch {
-      throw new Error("attested mode over https needs the trust material: JSON with listSigner (P-256 JWK) and approvedList (JWS)");
-    }
-    if (!trust.listSigner || typeof trust.approvedList !== "string") throw new Error("trust material: listSigner and approvedList are required");
+    // Policy: the configured trust material, or (a PoC build only) no hardware check; see selfuse/poc.ts.
+    const policy = httpAttestedPolicy(cfg, d.pocSkipHardware ?? POC_SKIP_HARDWARE_CHECK, () => now().getTime());
     const m = await createMockAttested({ now: () => now().getTime() }); // only its AA is used: Saafe's consent and binding calls are not wired here
     return {
       enclave: createHttpEnclaveClient({ baseUrl: cfg.attestedUrl.trim() }),
       aa: m.aa,
-      policy: { roots: { listSigner: trust.listSigner as AttestationPolicy["roots"]["listSigner"] }, approvedList: trust.approvedList, verifier: unavailableVerifier, requireNonDebug: !cfg.attestedAllowDebug, now: () => now().getTime() },
+      policy,
     };
   }
 

@@ -63,7 +63,7 @@ interface EvidenceVerifier {
     suspend fun verify(attestation: Attestation, roots: TrustRoots): Measurements
 }
 
-/** SKIP_POC is PoC only: no hardware evidence check, sandbox bundles only (vectors/07). Never enable in a production build. */
+/** SKIP_POC is PoC only: no hardware evidence check, sandbox bundles only (vectors/07). Choose it from a build-time flag (for example a BuildConfig field that is false in release), never from a setting or stored config. */
 enum class HardwareCheck { VERIFY, SKIP_POC }
 
 data class AttestationPolicy(

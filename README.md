@@ -18,7 +18,7 @@ to the Saafe app: the integration guide and a working reference client.
 ```sh
 cd reference-client
 bun install
-bun test          # 116 tests, in-process, no network (includes replaying vectors/)
+bun test          # 119 tests, in-process, no network (includes replaying vectors/)
 bun scripts/make-vectors.ts   # regenerates vectors/ if you change the reference
 bun run dev       # browser tab; opens in "Attested enclave (self-use, Airlock confidential VM)"
 ```

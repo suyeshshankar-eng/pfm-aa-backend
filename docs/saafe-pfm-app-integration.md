@@ -113,7 +113,7 @@ unless all of these hold, and each has a named failure the UI shows:
 The device checks the evidence itself. It does not rely on Airlock's `verdict`, a token
 issued by a third party, or Saafe's backend having checked anything.
 
-**PoC build.** With the bypass on (`hardwareCheck = skip-poc`), only the first three checks
+**PoC build.** With the bypass on (the app built with `VITE_POC_SKIP_HARDWARE_CHECK=true`, which sets `hardwareCheck = skip-poc`), only the first three checks
 run (bundle form, reply key, fetch-key expiry), plus a requirement that `environment` is
 `sandbox`. The hardware, nonce, debug, agent and approved-image checks do not run, because
 each depends on the evidence. The confirmation screen says so in plain words and the result
@@ -448,8 +448,9 @@ Done when: `reference-client/vectors/05-binding.json` accepts what your AA issue
 Done when: a real sandbox attestation verifies on a device and yields the measurements the approved list names, and a tampered one is refused as `evidence` or `nonce-mismatch`. Until then the PoC runs with the bypass:
 - sandbox bundles only (the app refuses a `production` bundle);
 - the confirmation screen and the stored record say the hardware evidence was not verified;
-- the bypass is a build or configuration switch that a production build must not enable, so
-  Saafe compiles it out of, or locks it off in, release builds;
+- the bypass is a build-time flag, with no setting in the running app; a production build
+  must not set it, so Saafe builds release variants without it (in Kotlin, a `BuildConfig`
+  field that is `false` in release and checked where the policy is made);
 - when the verifier ships, remove the switch and pass vectors `02` to `04`.
 
 **E. End to end, sandbox.** Needs A to C (D in the later build), the organisation's sandbox VM, a sandbox consent and synthetic data.
