@@ -229,7 +229,7 @@ function renderVerified(a: AttestedView): HTMLElement {
     for (const r of a.accessRecord.receipts) tl.append(el("li", {}, r.at ? `${r.type} · ${r.at}` : r.type));
     box.append(tl);
   }
-  box.append(el("p", { class: "muted" }, "Verification proves which image and agent ran, that the enclave made the fetch key and the device key the AA bound, and that the reply is sealed only to this device. It does not prove the agent is correct (that is for review before its digest goes on the approved list), and inside the enclave Airlock's orchestrator reads the data in the clear to mask it."));
+  box.append(el("p", { class: "muted" }, "Verification proves which image and agent ran, that the enclave made the fetch key and the device key the AA bound, and that the reply is sealed only to this device. It does not prove the agent is correct (that is for review before its digest goes on the approved list), and inside the enclave Airlock's orchestrator holds the data in the clear."));
   return box;
 }
 
