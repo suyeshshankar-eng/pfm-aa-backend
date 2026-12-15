@@ -335,3 +335,45 @@ describe("controller, mode attested", () => {
     expect(await r.kv.get("selfUseReply")).toBeUndefined();
   });
 });
+
+describe("PoC bypass of the hardware evidence check (sandbox only; the verifier is a later build)", () => {
+  const pocOf = (m: Awaited<ReturnType<typeof createMockAttested>>) => ({ ...m.policy, hardwareCheck: "skip-poc" as const });
+
+  test("completes without consulting any verifier, and says plainly that it did not verify", async () => {
+    const { m, run } = await rig();
+    const r = await run({ policy: { ...pocOf(m), verifier: { name: "must not be called", verify: async () => { throw new Error("verifier consulted"); } } } });
+    expect(r.verified.hardwareVerified).toBe(false);
+    expect(r.verified.platform).toContain("NOT VERIFIED");
+    expect(r.verified.ukiDigest).toBe("not verified");
+    expect(r.insights.totals.spend).toBeGreaterThan(0);
+  });
+
+  test("the AA still checks the attestation before it binds: a forged one gets no binding", async () => {
+    const { m, run } = await rig();
+    const forged = { ...m.enclave, openSession: async (q: Parameters<typeof m.enclave.openSession>[0], s?: AbortSignal) => ({ ...(await m.enclave.openSession(q, s)), attestation: { mode: "x", token: "garbage" } }) };
+    await expect(run({ policy: pocOf(m), enclave: forged as typeof m.enclave })).rejects.toThrow();
+  });
+
+  test("still refuses a bundle carrying another reply key, an expired fetch key, and a bundle missing a self-use field", async () => {
+    for (const [tamper, code] of [[{ replyKey: { kty: "OKP" as const, crv: "X25519", x: "A".repeat(43) } }, "reply-key"], [{ fetchKeyExpired: true }, "fetch-key-expired"], [{ dropDeviceKey: true }, "bundle"]] as const) {
+      const { m, run } = await rig({ tamper });
+      const e = await run({ policy: pocOf(m) }).catch((x) => x);
+      expect(e instanceof AttestationError ? e.code : String(e)).toBe(code);
+    }
+  });
+
+  test("never accepts a production bundle", async () => {
+    const { m, run } = await rig();
+    const prod = { ...m.enclave, openSession: async (q: Parameters<typeof m.enclave.openSession>[0], s?: AbortSignal) => { const o = await m.enclave.openSession(q, s); return { ...o, bundle: { ...o.bundle, environment: "production" } }; } };
+    const e = await run({ policy: pocOf(m), enclave: prod as typeof m.enclave }).catch((x) => x);
+    expect(e).toBeInstanceOf(AttestationError);
+    expect((e as AttestationError).code).toBe("evidence");
+  });
+
+  test("asks the AA for nothing when the customer declines, same as the verified path", async () => {
+    const { m, run } = await rig();
+    const { spied, consents, binds } = spyAa(m.aa);
+    await expect(run({ policy: pocOf(m), aa: spied, confirm: async () => false })).rejects.toBeInstanceOf(DeclinedError);
+    expect(consents.length + binds.length).toBe(0);
+  });
+});

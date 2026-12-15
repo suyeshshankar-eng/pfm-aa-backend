@@ -109,6 +109,14 @@ Limits, stated plainly:
 - The proposal to permit attested processing for self-use is Sahamati's draft proposal
   on attested processing for self-use.
 
+## PoC: bypassing the hardware evidence check
+
+The device-side TDX/vTPM verifier is a later build. For the PoC, tick "PoC: skip the hardware
+evidence check" (config `attestedSkipHardware`, policy `hardwareCheck: "skip-poc"`). It accepts
+sandbox bundles only, still checks the bundle form, reply key and fetch-key expiry, and marks the
+result `hardwareVerified = false`, shown as NOT VERIFIED. Vector `07` covers it. A production build
+must not enable it.
+
 ## Attested self-use mode ("Attested enclave")
 
 The app's half of an Airlock `self_use` run (Octic ADR 0041, plan 066 Part 2), as the

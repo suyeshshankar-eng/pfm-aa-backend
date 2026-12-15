@@ -63,11 +63,15 @@ interface EvidenceVerifier {
     suspend fun verify(attestation: Attestation, roots: TrustRoots): Measurements
 }
 
+/** SKIP_POC is PoC only: no hardware evidence check, sandbox bundles only (vectors/07). Never enable in a production build. */
+enum class HardwareCheck { VERIFY, SKIP_POC }
+
 data class AttestationPolicy(
     val roots: TrustRoots,
     val approvedListJws: String,          // GET /.well-known/airlock-approved.json -> jws
     val verifier: EvidenceVerifier,
     val requireNonDebug: Boolean,         // true in production
+    val hardwareCheck: HardwareCheck = HardwareCheck.VERIFY,
     val nowMs: () -> Long = System::currentTimeMillis,
 )
 
@@ -75,6 +79,7 @@ data class VerifiedAttestation(
     val runId: String, val environment: String, val ukiDigest: String, val nodeImage: String,
     val agentManifestDigest: String, val platform: String?, val debug: Boolean,
     val deviceKeyJkt: String, val fetchKeyExpiresAt: String, val verifier: String, val nonce: String,
+    val hardwareVerified: Boolean = true,   // false under SKIP_POC: show the customer "NOT VERIFIED"
 )
 
 /** Saafe's backend session API (spec/session-api.openapi.yaml). All calls outbound from the phone. */
@@ -144,6 +149,9 @@ class AttestedSelfUse(
  *  8 approved list JWS: ES256 under roots.listSigner, typ APPROVED_JWS_TYP, schema APPROVED_LIST_SCHEMA   LIST_SIGNATURE
  *  9 (measurements.ukiDigest, measurements.agentManifestDigest) is a pair on the list   IMAGE_NOT_APPROVED
  * Prove it with vectors/02, 03 and 04.
+ *
+ * Under HardwareCheck.SKIP_POC (PoC only): run steps 1 to 3, require bundle.environment == "sandbox"
+ * (else EVIDENCE), skip 4 to 9, and return hardwareVerified = false. Vector 07.
  */
 @Suppress("UNUSED_PARAMETER")
 suspend fun verifyAttestation(attestation: Attestation, bundle: SelfUseBundle, deviceReplyKey: OkpJwk, policy: AttestationPolicy): VerifiedAttestation =

@@ -117,5 +117,36 @@ write("06-reply-envelope.json", {
   ],
 });
 
+// 6. PoC bypass of the hardware evidence check (sandbox only). A later build replaces it with the verifier.
+{
+  const poc = { ...ok.m.policy, hardwareCheck: "skip-poc" as const };
+  const pocOk = await verifyAttestation({ mode: "any", token: "not checked" }, ok.offer.bundle, replyJwk, poc);
+  const prodBundle = { ...ok.offer.bundle, environment: "production" };
+  const wrong = await session({ replyKey: { kty: "OKP", crv: "X25519", x: b64u((await generateX25519()).pub) } });
+  const expired = await session({ fetchKeyExpired: true });
+  const dropped = await session({ dropDeviceKey: true });
+  const run = async (bundle: unknown, key = replyJwk, pol = poc) => { try { await verifyAttestation({ mode: "any", token: "not checked" }, bundle, key, pol); return "none"; } catch (e) { return e instanceof AttestationError ? e.code : String(e); } };
+  const mk = (name: string, bundle: unknown, expectFailure: string, pol = poc) => ({ name, input: { now: new Date(NOW).toISOString(), deviceReplyKey: replyJwk, bundle, attestation: { mode: "any", token: "not checked" }, policy: { hardwareCheck: "skip-poc" } }, expect: { failure: expectFailure }, _pol: pol });
+  const negs = [
+    mk("another reply key in the bundle", wrong.offer.bundle, "reply-key", wrong.m.policy as any),
+    mk("fetch key expired", expired.offer.bundle, "fetch-key-expired", { ...expired.m.policy, hardwareCheck: "skip-poc" } as any),
+    mk("some but not all self-use fields", dropped.offer.bundle, "bundle", { ...dropped.m.policy, hardwareCheck: "skip-poc" } as any),
+    mk("production bundle", prodBundle, "evidence"),
+  ];
+  const outNegs = [];
+  for (const n of negs) {
+    const pol = { ...(n._pol as typeof poc), hardwareCheck: "skip-poc" as const, now: () => NOW };
+    const got = await run(n.input.bundle, replyJwk, pol);
+    if (got !== n.expect.failure) throw new Error(`poc ${n.name}: reference gave ${got}`);
+    const { _pol, ...rest } = n; outNegs.push(rest);
+  }
+  write("07-poc-hardware-bypass.json", {
+    about: "PoC ONLY, sandbox only. With hardwareCheck = skip-poc the hardware evidence and everything that depends on it (nonce, debug, measured agent, approved image pair) are NOT checked; the attestation is ignored here. The device still checks: bundle form, reply key, fetch-key expiry, and that environment is `sandbox`. The result must be marked hardwareVerified=false and shown to the customer as NOT VERIFIED. The AA still verifies the attestation before it binds (guide 4.2). Replace with vectors 02 to 04 when the verifier ships.",
+    input: { now: new Date(NOW).toISOString(), deviceReplyKey: replyJwk, bundle: ok.offer.bundle, attestation: { mode: "any", token: "not checked" }, policy: { hardwareCheck: "skip-poc" } },
+    expect: { hardwareVerified: pocOk.hardwareVerified, runId: pocOk.runId, environment: pocOk.environment, agentManifestDigest: pocOk.agentManifestDigest, deviceKeyJkt: pocOk.deviceKeyJkt, nonce: pocOk.nonce, platform: pocOk.platform, ukiDigest: pocOk.ukiDigest },
+    negatives: outNegs,
+  });
+}
+
 copyFileSync(new URL("../tests/fixtures/bundle-self-use.json", import.meta.url).pathname, out + "airlock-bundle-self-use.fixture.json");
 console.log("vectors written:", out, "| agent", MOCK_AGENT_DIGEST.slice(0, 14), "uki", MOCK_UKI_DIGEST.slice(0, 14));

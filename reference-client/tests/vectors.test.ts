@@ -48,4 +48,16 @@ describe("conformance vectors", () => {
     expect(new TextDecoder().decode(await open(key, i.envelope, i.info))).toBe(x.expect.plaintext);
     for (const n of x.negatives) await expect(open(key, i.envelope, n.info)).rejects.toThrow();
   });
+  test("07 PoC hardware bypass: accepts and marks unverified; still refuses what it can check", async () => {
+    const x = v("07-poc-hardware-bypass.json"), i = x.input;
+    const pol = (n: any) => ({ roots: { listSigner: { kty: "EC", crv: "P-256", x: "", y: "" } }, approvedList: "", verifier: mockVerifier, requireNonDebug: false, hardwareCheck: "skip-poc" as const, now: () => Date.parse(n) });
+    const r = await verifyAttestation(i.attestation, i.bundle, i.deviceReplyKey, pol(i.now));
+    expect(r.hardwareVerified).toBe(false);
+    expect(r.runId).toBe(x.expect.runId);
+    expect(r.nonce).toBe(x.expect.nonce);
+    for (const n of x.negatives) {
+      const e = await verifyAttestation(n.input.attestation, n.input.bundle, n.input.deviceReplyKey, pol(n.input.now)).catch((y) => y);
+      expect(e.code).toBe(n.expect.failure);
+    }
+  });
 });

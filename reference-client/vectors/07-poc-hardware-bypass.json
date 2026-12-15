@@ -1,0 +1,258 @@
+{
+  "about": "PoC ONLY, sandbox only. With hardwareCheck = skip-poc the hardware evidence and everything that depends on it (nonce, debug, measured agent, approved image pair) are NOT checked; the attestation is ignored here. The device still checks: bundle form, reply key, fetch-key expiry, and that environment is `sandbox`. The result must be marked hardwareVerified=false and shown to the customer as NOT VERIFIED. The AA still verifies the attestation before it binds (guide 4.2). Replace with vectors 02 to 04 when the verifier ships.",
+  "input": {
+    "now": "2026-09-22T10:00:00.000Z",
+    "deviceReplyKey": {
+      "kty": "OKP",
+      "crv": "X25519",
+      "x": "P9DJWN1E8UVxD9Z1cLXtxQU_yEMQFU945NAXmXUFSlw"
+    },
+    "bundle": {
+      "airlock.bundle": "airlock.attestation.v1",
+      "run_id": "892f3f8d45670275c82e10b4cd134170",
+      "manifest_digest": "sha256:0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c",
+      "environment": "sandbox",
+      "enc_key": {
+        "kty": "OKP",
+        "crv": "X25519",
+        "x": "oZjskjwh342WUlkzXI9lSNSTD2G1aDyXd-awBydaNQ4"
+      },
+      "sig_key": {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "tL4biLHMrvykLQk_3DRHUI4kH41Ds6bH-fr-7GpWQyQ"
+      },
+      "fi_dh_key": {
+        "kty": "OKP",
+        "crv": "X25519",
+        "x": "LjYWUXyiG5jI1DUXAHRb42AxewipIqjdYM_yNr5DkDM"
+      },
+      "fi_key_nonce": "ebMlbQ+H2LV4cJBTBPHqjNIcIw+6IR47Kq6jXvUzHPU=",
+      "fi_key_expiry": "2026-09-22T10:30:00Z",
+      "device_key_jkt": "9GmdDUztSd3T40FRJ7s_bbW2XTyH-_9l1by_QuyxiYY",
+      "reply_key": {
+        "kty": "OKP",
+        "crv": "X25519",
+        "x": "P9DJWN1E8UVxD9Z1cLXtxQU_yEMQFU945NAXmXUFSlw"
+      }
+    },
+    "attestation": {
+      "mode": "any",
+      "token": "not checked"
+    },
+    "policy": {
+      "hardwareCheck": "skip-poc"
+    }
+  },
+  "expect": {
+    "hardwareVerified": false,
+    "runId": "892f3f8d45670275c82e10b4cd134170",
+    "environment": "sandbox",
+    "agentManifestDigest": "sha256:0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c",
+    "deviceKeyJkt": "9GmdDUztSd3T40FRJ7s_bbW2XTyH-_9l1by_QuyxiYY",
+    "nonce": "cfacb37ccf1146e1c247971acb0875fe7500ce43af2b66130c59b90b0fa6b92a",
+    "platform": "NOT VERIFIED (PoC bypass)",
+    "ukiDigest": "not verified"
+  },
+  "negatives": [
+    {
+      "name": "another reply key in the bundle",
+      "input": {
+        "now": "2026-09-22T10:00:00.000Z",
+        "deviceReplyKey": {
+          "kty": "OKP",
+          "crv": "X25519",
+          "x": "P9DJWN1E8UVxD9Z1cLXtxQU_yEMQFU945NAXmXUFSlw"
+        },
+        "bundle": {
+          "airlock.bundle": "airlock.attestation.v1",
+          "run_id": "fd54a332bffdae547cbd5ac478882ce8",
+          "manifest_digest": "sha256:0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c",
+          "environment": "sandbox",
+          "enc_key": {
+            "kty": "OKP",
+            "crv": "X25519",
+            "x": "aWAKqZDYHkVveO1QpICkXN6ydFNW8FGN-nlP7pEyVBU"
+          },
+          "sig_key": {
+            "kty": "OKP",
+            "crv": "Ed25519",
+            "x": "TZ8bG70V9gW3tK2aqUse0rLf1LAU_G-zTvgR0tfwavU"
+          },
+          "fi_dh_key": {
+            "kty": "OKP",
+            "crv": "X25519",
+            "x": "FOEhMEFJr2Xb6VqyJWEA5hg2yVrEHy6Zu-fFxpx6RhE"
+          },
+          "fi_key_nonce": "vZ80g6pg5QONypomnSqIFQEOcIm0g41FjpmViAutLZc=",
+          "fi_key_expiry": "2026-09-22T10:30:00Z",
+          "device_key_jkt": "7FJsRLl3CmW_NahNC6clxZGVwKGx1YSQdhr9pwEKqTU",
+          "reply_key": {
+            "kty": "OKP",
+            "crv": "X25519",
+            "x": "oJHmtAJonRUANCRZ2z-QIgNM4U0ClXCoPV4KfqtafVQ"
+          }
+        },
+        "attestation": {
+          "mode": "any",
+          "token": "not checked"
+        },
+        "policy": {
+          "hardwareCheck": "skip-poc"
+        }
+      },
+      "expect": {
+        "failure": "reply-key"
+      }
+    },
+    {
+      "name": "fetch key expired",
+      "input": {
+        "now": "2026-09-22T10:00:00.000Z",
+        "deviceReplyKey": {
+          "kty": "OKP",
+          "crv": "X25519",
+          "x": "P9DJWN1E8UVxD9Z1cLXtxQU_yEMQFU945NAXmXUFSlw"
+        },
+        "bundle": {
+          "airlock.bundle": "airlock.attestation.v1",
+          "run_id": "e2db3d97f6cfc59b49b95e5b02d8be93",
+          "manifest_digest": "sha256:0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c",
+          "environment": "sandbox",
+          "enc_key": {
+            "kty": "OKP",
+            "crv": "X25519",
+            "x": "r1hfJMtVyFMczoxrFUTuDJNjQSg-2zztTcxJsYsrzlU"
+          },
+          "sig_key": {
+            "kty": "OKP",
+            "crv": "Ed25519",
+            "x": "gv-mJezwtKgkwgBB5Dvjz9Jt9djl_TMGhUAAZEmt5p8"
+          },
+          "fi_dh_key": {
+            "kty": "OKP",
+            "crv": "X25519",
+            "x": "2W5esGTSKBGQCM3RKuRa1m_c3QX6oK72Fjk1AR3hs28"
+          },
+          "fi_key_nonce": "gX/pLkNGq/HsYVj3YRKwgLzg7kTa+Zx0WHbPf1iteTw=",
+          "fi_key_expiry": "2026-09-22T09:59:00Z",
+          "device_key_jkt": "WeM4nJSEmkBpC6WWldkL-CP8bAYJUqa2kh6Z3io0nQk",
+          "reply_key": {
+            "kty": "OKP",
+            "crv": "X25519",
+            "x": "P9DJWN1E8UVxD9Z1cLXtxQU_yEMQFU945NAXmXUFSlw"
+          }
+        },
+        "attestation": {
+          "mode": "any",
+          "token": "not checked"
+        },
+        "policy": {
+          "hardwareCheck": "skip-poc"
+        }
+      },
+      "expect": {
+        "failure": "fetch-key-expired"
+      }
+    },
+    {
+      "name": "some but not all self-use fields",
+      "input": {
+        "now": "2026-09-22T10:00:00.000Z",
+        "deviceReplyKey": {
+          "kty": "OKP",
+          "crv": "X25519",
+          "x": "P9DJWN1E8UVxD9Z1cLXtxQU_yEMQFU945NAXmXUFSlw"
+        },
+        "bundle": {
+          "airlock.bundle": "airlock.attestation.v1",
+          "run_id": "4bdeed946a74d2ffc1289b4cc5d67d5a",
+          "manifest_digest": "sha256:0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c",
+          "environment": "sandbox",
+          "enc_key": {
+            "kty": "OKP",
+            "crv": "X25519",
+            "x": "5rT3rjBtftg5ZSCCHj8l9aICzSolwlM6OE-omQEscc8"
+          },
+          "sig_key": {
+            "kty": "OKP",
+            "crv": "Ed25519",
+            "x": "iSnvHeSybrMpzb9jnE3zVuNPeM905CdEhQNTk55UPS4"
+          },
+          "fi_dh_key": {
+            "kty": "OKP",
+            "crv": "X25519",
+            "x": "JSU3y1zkZzUT_XJ_iUQrIfoA9irdpMJQXj-akef2sh0"
+          },
+          "fi_key_nonce": "l+MlQyNQXNW9W7JiRxK6/Mq+Mra+AQJOUYaXRslU7tI=",
+          "fi_key_expiry": "2026-09-22T10:30:00Z",
+          "reply_key": {
+            "kty": "OKP",
+            "crv": "X25519",
+            "x": "P9DJWN1E8UVxD9Z1cLXtxQU_yEMQFU945NAXmXUFSlw"
+          }
+        },
+        "attestation": {
+          "mode": "any",
+          "token": "not checked"
+        },
+        "policy": {
+          "hardwareCheck": "skip-poc"
+        }
+      },
+      "expect": {
+        "failure": "bundle"
+      }
+    },
+    {
+      "name": "production bundle",
+      "input": {
+        "now": "2026-09-22T10:00:00.000Z",
+        "deviceReplyKey": {
+          "kty": "OKP",
+          "crv": "X25519",
+          "x": "P9DJWN1E8UVxD9Z1cLXtxQU_yEMQFU945NAXmXUFSlw"
+        },
+        "bundle": {
+          "airlock.bundle": "airlock.attestation.v1",
+          "run_id": "892f3f8d45670275c82e10b4cd134170",
+          "manifest_digest": "sha256:0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c",
+          "environment": "production",
+          "enc_key": {
+            "kty": "OKP",
+            "crv": "X25519",
+            "x": "oZjskjwh342WUlkzXI9lSNSTD2G1aDyXd-awBydaNQ4"
+          },
+          "sig_key": {
+            "kty": "OKP",
+            "crv": "Ed25519",
+            "x": "tL4biLHMrvykLQk_3DRHUI4kH41Ds6bH-fr-7GpWQyQ"
+          },
+          "fi_dh_key": {
+            "kty": "OKP",
+            "crv": "X25519",
+            "x": "LjYWUXyiG5jI1DUXAHRb42AxewipIqjdYM_yNr5DkDM"
+          },
+          "fi_key_nonce": "ebMlbQ+H2LV4cJBTBPHqjNIcIw+6IR47Kq6jXvUzHPU=",
+          "fi_key_expiry": "2026-09-22T10:30:00Z",
+          "device_key_jkt": "9GmdDUztSd3T40FRJ7s_bbW2XTyH-_9l1by_QuyxiYY",
+          "reply_key": {
+            "kty": "OKP",
+            "crv": "X25519",
+            "x": "P9DJWN1E8UVxD9Z1cLXtxQU_yEMQFU945NAXmXUFSlw"
+          }
+        },
+        "attestation": {
+          "mode": "any",
+          "token": "not checked"
+        },
+        "policy": {
+          "hardwareCheck": "skip-poc"
+        }
+      },
+      "expect": {
+        "failure": "evidence"
+      }
+    }
+  ]
+}

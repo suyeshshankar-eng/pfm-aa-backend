@@ -10,7 +10,7 @@ to the Saafe app: the integration guide and a working reference client.
 | `docs/saafe-pfm-app-integration.md` | The integration guide. Start here: the 14-step flow, what Saafe's app, backend and AA server supply, the Airlock calls behind the session API, wire formats, the Kotlin port, and section 9, the work packages that finish the integration. |
 | `spec/session-api.openapi.yaml` | The API Saafe's backend exposes to the app (four routes), with the Airlock calls behind each in the guide. |
 | `kotlin/SelfUse.kt` | A Kotlin skeleton of the app side: models, the three interfaces, the flow, and the order of checks. Not compiled by Sahamati. |
-| `reference-client/vectors/` | Conformance vectors: bundle nonce, a verified session, seven refusals by name, the approved list, the binding, the reply envelope. A port is conformant when it reaches each `expect` from its `input`. All keys are throwaway and all values synthetic. |
+| `reference-client/vectors/` | Conformance vectors: bundle nonce, a verified session, seven refusals by name, the approved list, the binding, the reply envelope, and the PoC hardware bypass. A port is conformant when it reaches each `expect` from its `input`. All keys are throwaway and all values synthetic. |
 | `reference-client/` | The reference client (TypeScript, Tauri 2 Android shell): the attested self-use flow in `src/selfuse/`, its in-process mock enclave and AA in `src/mock/attestedEnclave.ts`, acceptance tests in `tests/`. The TypeScript is the executable specification; Saafe builds in Kotlin. |
 
 ## Run the reference
@@ -18,7 +18,7 @@ to the Saafe app: the integration guide and a working reference client.
 ```sh
 cd reference-client
 bun install
-bun test          # 110 tests, in-process, no network (includes replaying vectors/)
+bun test          # 116 tests, in-process, no network (includes replaying vectors/)
 bun scripts/make-vectors.ts   # regenerates vectors/ if you change the reference
 bun run dev       # browser tab; opens in "Attested enclave (self-use, Airlock confidential VM)"
 ```
@@ -40,8 +40,8 @@ Three things, in the guide's sections 3 and 4:
 2. **The session API** on Saafe's backend, over Airlock's run routes (guide section 4.1).
 3. **The binding and the customer-side API** on Saafe's AA server (guide section 4.2).
 
-The device-side TDX and vTPM evidence verifier does not exist yet; the reference ships a
-mock one and refuses real evidence by name (guide section 3.4).
+The device-side TDX and vTPM evidence verifier is a later build. The PoC bypasses the hardware
+check for sandbox bundles, labelled NOT VERIFIED on screen (guide sections 3.4 and 9, vector 07).
 
 ## Status
 

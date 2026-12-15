@@ -2,15 +2,15 @@
   "about": "Open with the device's X25519 private key (raw 32 bytes, base64url) and info = `airlock.reply.v1|<run_id>|<manifest_digest>`. HPKE input is enc || ct (both base64url). The key below is a throwaway generated for this vector.",
   "suite": "HPKE-base/X25519-HKDF-SHA256/HKDF-SHA256/ChaCha20Poly1305",
   "input": {
-    "devicePrivateKeyRaw": "yRmOfkdowY_YDOPMiS1QRn_jISk2S543Pf6V18VeEbk",
-    "devicePublicKeyRaw": "ULD2FoX66xWvRUmXJmSMGWHqk__sGTAbtdZzK4B-zic",
-    "runId": "cf078afec4394ecef73ede60352442b9",
+    "devicePrivateKeyRaw": "ovuHSuMCz_JtLG5m66MNezTIKy0eJUaCi6Ec-g5UfY8",
+    "devicePublicKeyRaw": "P9DJWN1E8UVxD9Z1cLXtxQU_yEMQFU945NAXmXUFSlw",
+    "runId": "892f3f8d45670275c82e10b4cd134170",
     "manifestDigest": "sha256:0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c",
-    "info": "airlock.reply.v1|cf078afec4394ecef73ede60352442b9|sha256:0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c",
+    "info": "airlock.reply.v1|892f3f8d45670275c82e10b4cd134170|sha256:0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c",
     "envelope": {
       "suite": "HPKE-base/X25519-HKDF-SHA256/HKDF-SHA256/ChaCha20Poly1305",
-      "enc": "umFEefRfUYOQgY9gw-pYBYBmHzPhuQledQREz4uMySE",
-      "ct": "c4yYU7fuX9t2OOpqwZeauEUNz_9Ax6nm4LzjuLLblp0lAVrcdCkTpz4s1AoNrDLJqXY3OnrDJqoDeh2S7t0jcEqb1UyVey2BtNxSmOmC_DELYjGkL_nov_w7gomLu4ETH-to40xam5aRxf0sk2WSIb-N2PyvC0xOtuYTOtbVnQYOWIZKulpDoBDkw24WJHmJwNHk6HGFH7Bs76NaK446zBPNZAifmw0qxANdqJN-a6thTPx93DHq5a_qu01UjUcwZPjCIjBTxbklCczajGrwLnv1rU28EWFQriFHRP_LEThoP9KkqgNGMY3b0txlmCuK-MWLMwKKmNhxjj91"
+      "enc": "tA0P8qqnqtP38Sawrsgp3R-mHXwZHs1NRUIdO5Ue-jQ",
+      "ct": "KnXoKStoyc7aHp_zxDbHWMz0ViBNwmkNDVUon-gIAU_qc5Dc6ppW40OzVc2qcjbbYe9rI1shat3TsVQHxidJkjGowJ-UM62hRaqhc_z3JSpE7edbTpcUQHu5Uj27-w2AlglAXiBds6-IqCXJRCkvOD2UhpXvC2p6vUfjpFa4O2fQrZU_cBnb48jU33CH3_WVf4kMWJVco_KcUE50pomeuIesADaY1z9GUfe57VqWb5Kf8EppWXb8sPykxmWUA8JA8K7-TQWyCvTgpR1TZlbt3k4X5uRGwmerHcVJqZPks_-HIkSlR_LQ9elBP-kE0PfuDbIkU9p9wZHOjJnj"
     }
   },
   "expect": {
@@ -24,7 +24,7 @@
     },
     {
       "name": "info names another agent digest",
-      "info": "airlock.reply.v1|cf078afec4394ecef73ede60352442b9|sha256:abababababababababababababababababababababababababababababababab",
+      "info": "airlock.reply.v1|892f3f8d45670275c82e10b4cd134170|sha256:abababababababababababababababababababababababababababababababab",
       "expect": "refused: the envelope must not open"
     }
   ]

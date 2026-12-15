@@ -11,10 +11,12 @@ export interface Config {
   attestedTrust: string;
   /** Attested self-use: accept a debug TD. Sandbox only; the UI says so. */
   attestedAllowDebug: boolean;
+  /** PoC only: skip the hardware evidence check on the https path. Sandbox bundles only. */
+  attestedSkipHardware: boolean;
 }
 
 // Default: attested self-use against the in-app mock (no network). The other modes are Sahamati demo transports.
-export const DEFAULTS: Config = { mode: "attested", env: "sandbox", partner: "pfm", relayUrl: "http://localhost:8787", attestedUrl: "", attestedTrust: "", attestedAllowDebug: false };
+export const DEFAULTS: Config = { mode: "attested", env: "sandbox", partner: "pfm", relayUrl: "http://localhost:8787", attestedUrl: "", attestedTrust: "", attestedAllowDebug: false, attestedSkipHardware: false };
 
 /** Memory-only secrets: never persisted, dropped when the app closes. */
 export interface Secrets {

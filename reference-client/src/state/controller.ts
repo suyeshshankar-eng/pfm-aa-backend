@@ -23,7 +23,7 @@ import { buildDeltaRequest, loadLedger, mergeDelta, saveLedger, type Ledger, emp
 import type { Store } from "./store";
 import { SELF_USE_DATA_LIFE_MS, expired, fixtureSource, ingest, purge, type RecordSource } from "./selfUse";
 import { recordFetch } from "./cadence";
-import { AttestationError, unavailableVerifier, type AttestationPolicy, type VerifiedAttestation } from "../selfuse/evidence";
+import { AttestationError, pocPolicy, unavailableVerifier, type AttestationPolicy, type VerifiedAttestation } from "../selfuse/evidence";
 import { DeclinedError, ReplyError, openSealedReply, runAttestedSelfUse, type AccessRecord, type EnclaveClient, type SelfUseAa } from "../selfuse/attested";
 import type { Envelope } from "../selfuse/hpke";
 import { createHttpEnclaveClient } from "../selfuse/http";
@@ -119,6 +119,11 @@ export function createController(d: ControllerDeps) {
     if (!cfg.attestedUrl.trim()) {
       const m = await createMockAttested({ now: () => now().getTime() });
       return { enclave: m.enclave, aa: m.aa, policy: { ...m.policy, requireNonDebug: !cfg.attestedAllowDebug } };
+    }
+    if (cfg.attestedSkipHardware) {
+      // PoC: the hardware evidence is not checked (integration guide, package D, is a later build). Sandbox bundles only.
+      const m = await createMockAttested({ now: () => now().getTime() });
+      return { enclave: createHttpEnclaveClient({ baseUrl: cfg.attestedUrl.trim() }), aa: m.aa, policy: pocPolicy(() => now().getTime()) };
     }
     let trust: { listSigner?: unknown; approvedList?: unknown };
     try {

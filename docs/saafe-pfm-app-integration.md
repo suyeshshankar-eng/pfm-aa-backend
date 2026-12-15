@@ -19,6 +19,12 @@ guide ships in, TypeScript. Saafe builds in Kotlin, so the TypeScript is the exe
 specification and the acceptance tests, not code to ship. Where it and Airlock's contract
 fixtures ever disagree, the fixtures are right.
 
+**Scope of the proof of concept.** In the PoC build the app does not verify the enclave's
+hardware evidence (the vTPM and TDX quotes). That check is package D in section 9 and
+arrives in a later build. The PoC uses an explicit, labelled bypass (section 3.4), accepted
+for sandbox bundles only, with synthetic data. Everything else in the flow is built as
+described, including the AA's own check of the attestation before it binds.
+
 Read first:
 
 - The ReBIT customer-protection standard (v1.0.0, §5.3(i)(e) and (f)) requires self-use
@@ -107,6 +113,14 @@ unless all of these hold, and each has a named failure the UI shows:
 The device checks the evidence itself. It does not rely on Airlock's `verdict`, a token
 issued by a third party, or Saafe's backend having checked anything.
 
+**PoC build.** With the bypass on (`hardwareCheck = skip-poc`), only the first three checks
+run (bundle form, reply key, fetch-key expiry), plus a requirement that `environment` is
+`sandbox`. The hardware, nonce, debug, agent and approved-image checks do not run, because
+each depends on the evidence. The confirmation screen says so in plain words and the result
+is recorded with `hardwareVerified = false`. Saafe's AA still verifies the attestation
+before it issues a binding (section 4.2), so a forged bundle gets no binding. Vector 07
+covers this mode.
+
 ## 3. What Saafe's app supplies
 
 ### 3.1 The binding request (steps 7 and 8)
@@ -163,12 +177,13 @@ interface EvidenceVerifier {
 data class Measurements(val nonce: String, val ukiDigest: String, val agentManifestDigest: String, val debug: Boolean, val platform: String?)
 ```
 
-This is still not implemented anywhere for a phone. It has to do what Octic's
+In the PoC build this is not implemented, and the bypass above stands in for it. It is not
+implemented anywhere for a phone yet. It has to do what Octic's
 `airlock seal` does on an FIU's machine: the vTPM quote against the cloud provider's
 root, the TDX quote against Intel's root, the event log replayed to the measurements,
 the nonce read from the quote. Octic plans to offer its Go verifier
 (`attest/confidentialvm_verify.go`) built for Android with gomobile; Saafe may port it
-instead (section 8). Until it exists, the app refuses every real enclave by name.
+instead (section 8). Without the verifier and without the bypass, the app refuses every real enclave by name.
 
 The remaining checks (nonce over the bundle, approved list, reply key, expiry, debug)
 are small; port them from the reference.
@@ -387,7 +402,7 @@ Steps:
 | Saafe's customer-side API and how a bound device proves possession | Stand-in: ReBIT shapes, `Authorization: Binding`, DPoP |
 | The KeyMaterial curve the AA and FIPs accept | Airlock sends `X25519` (PEM SPKI) and refuses `Curve25519`. The AA and FIPs must accept it before a real fetch |
 | What the consent artefact's data consumer holds for self-use | To settle with the AA; Airlock does not check it yet |
-| A device-side TDX/vTPM verifier | Not implemented; Octic's Go verifier via gomobile, or Saafe's port |
+| A device-side TDX/vTPM verifier | Not in the PoC: bypassed for sandbox bundles (section 3.4). A later build adds it: Octic's Go verifier via gomobile, or Saafe's port (package D) |
 | Whether Android Keystore can hold an X25519 agreement key | Not verified |
 | Whether a result on the device inherits the 7-day data life of the raw data | Not stated in CT019; the reference deletes it after 7 days |
 | Who operates the enclave's organisation | Open. In this design the enclave is a device of Saafe's AA client; CC035 and RBI para 14(6) and 14(8) bear on whether Saafe, Octic or a third party runs it |
@@ -405,13 +420,14 @@ needs from others and how to know it is done.
 
 **A. The app (Saafe mobile).** Needs: nothing outside Saafe to start.
 1. Port the protocol files (section 7) into the skeleton and make `kotlin/SelfUse.kt` build.
-2. Pass the vectors: `01` nonce, `02` verified session, `03` seven refusals by name, `04`
-   approved list, `05` binding, `06` reply envelope. The hardware step in `02` and `03` is
-   the mock's JWS; a real verifier replaces only that step (package D).
+2. Pass the vectors. For the PoC: `01` nonce, `05` binding, `06` reply envelope and `07` the
+   PoC bypass. For the later build with the verifier: also `02` verified session, `03` seven
+   refusals by name and `04` approved list. The hardware step in `02` and `03` is the mock's
+   JWS; a real verifier replaces only that step (package D).
 3. Implement `SelfUseAa` on Saafe's self-use consent code (purpose 102, DataLife at most 7 days).
 4. Build the confirmation screen with every field of the verified summary (section 3.2).
 5. Store the sealed result, the verification record, the consent id and the access record; delete them 7 days after the fetch.
-Done when: all six vectors pass in the app's test suite, and the reference's
+Done when: vectors `01`, `05`, `06` and `07` pass in the app's test suite (all seven once package D lands), and the reference's
 `tests/attested.test.ts` cases each have a Kotlin equivalent that passes.
 
 **B. The backend (Saafe).** Needs from Octic: the Airlock client credential and the organisation's `self_use` run mode (guide 4.1); the workload id and agent version for the PFM agent.
@@ -426,12 +442,17 @@ Done when, against the sandbox: `POST /sessions` returns the `bundle` and `attes
 3. Accept the enclave's `X25519` KeyMaterial curve (section 8).
 Done when: `reference-client/vectors/05-binding.json` accepts what your AA issues (check the claims and header against it), and an enclave run in the sandbox reaches `fi.received`.
 
-**D. The device evidence verifier.** Needs from Octic: its Go verifier (`attest/confidentialvm_verify.go`) built for Android with gomobile, or the specification to port; the trust roots and node images Airlock publishes.
+**D. The device evidence verifier (later build; the PoC bypasses it).** Needs from Octic: its Go verifier (`attest/confidentialvm_verify.go`) built for Android with gomobile, or the specification to port; the trust roots and node images Airlock publishes.
 1. Implement `EvidenceVerifier` (section 3.4): vTPM quote to the cloud root, TDX quote to Intel's root, event log replayed to the measurements, nonce from the quote.
 2. Fetch the approved list per session and keep the production debug rule.
-Done when: a real sandbox attestation verifies on a device and yields the measurements the approved list names, and a tampered one is refused as `evidence` or `nonce-mismatch`. Until then the app refuses every real enclave by name, which is the correct behaviour.
+Done when: a real sandbox attestation verifies on a device and yields the measurements the approved list names, and a tampered one is refused as `evidence` or `nonce-mismatch`. Until then the PoC runs with the bypass:
+- sandbox bundles only (the app refuses a `production` bundle);
+- the confirmation screen and the stored record say the hardware evidence was not verified;
+- the bypass is a build or configuration switch that a production build must not enable, so
+  Saafe compiles it out of, or locks it off in, release builds;
+- when the verifier ships, remove the switch and pass vectors `02` to `04`.
 
-**E. End to end, sandbox.** Needs A to D, the organisation's sandbox VM, a sandbox consent and synthetic data.
+**E. End to end, sandbox.** Needs A to C (D in the later build), the organisation's sandbox VM, a sandbox consent and synthetic data.
 Run the 14 steps once with the app on a device or emulator; keep the chain export (`GET /v1/runs/<id>/chain`) and check the receipts against section 6 (`enclave.attested` to `data.deleted`, `output.released` with `destination` = `device`).
 Done when: the app shows the insights, the access record lists the receipts, and the chain verifies with `airlock verify-note`.
 

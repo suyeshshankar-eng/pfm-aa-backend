@@ -4,22 +4,22 @@
     "bindingKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "xKilkC4QRRRbfehxt5YwqcgH44mSmxjDQBG5EJ-1wt8",
-      "y": "A-DLI1HcOub9SBKKRhiHTBWgRx43oLPAF7tE-NOlaNw"
+      "x": "ewCFDDTeqMoldt_SM-THLkV-F2WEmN6ClWwA-DGogRA",
+      "y": "6IAOrrPI_NUemTvPnADqguY2MZCxgovB59yY6Eix6N0"
     },
     "now": "2026-09-22T10:00:00.000Z",
-    "wantRunId": "cf078afec4394ecef73ede60352442b9",
-    "wantDeviceKeyJkt": "PHlEpyMThxec11tjFLNmYoH-TcpslQR44xAKPI5wAA0",
-    "binding": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImFpcmxvY2stYmluZGluZytqd3QifQ.eyJjbmYiOnsiamt0IjoiUEhsRXB5TVRoeGVjMTF0akZMTm1Zb0gtVGNwc2xRUjQ0eEFLUEk1d0FBMCJ9LCJjb25zZW50X2lkIjoiU1lOVEhFVElDLUNPTlNFTlQtU0VMRlVTRS0wMDAxIiwicnVuX2lkIjoiY2YwNzhhZmVjNDM5NGVjZWY3M2VkZTYwMzUyNDQyYjkiLCJpYXQiOjE3OTAwNzEyMDAsImV4cCI6MTc5MDA3MTUwMH0.LjByajtDRdSZIuNWIo3ngjhyK8x8R4wg5CTeACe9TN0v90UvTdALjr4qJ8h-cT9ryKWQQyV002KL9PaD8AV1GA"
+    "wantRunId": "892f3f8d45670275c82e10b4cd134170",
+    "wantDeviceKeyJkt": "9GmdDUztSd3T40FRJ7s_bbW2XTyH-_9l1by_QuyxiYY",
+    "binding": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImFpcmxvY2stYmluZGluZytqd3QifQ.eyJjbmYiOnsiamt0IjoiOUdtZERVenRTZDNUNDBGUko3c19iYlcyWFR5SC1fOWwxYnlfUXV5eGlZWSJ9LCJjb25zZW50X2lkIjoiU1lOVEhFVElDLUNPTlNFTlQtU0VMRlVTRS0wMDAxIiwicnVuX2lkIjoiODkyZjNmOGQ0NTY3MDI3NWM4MmUxMGI0Y2QxMzQxNzAiLCJpYXQiOjE3OTAwNzEyMDAsImV4cCI6MTc5MDA3MTUwMH0.WeDJKtWtHbIVoZfdSJRjL-1uUSKTMduBcMCYuv7tTj0diSuBtMw-NIuDrtaX8qFNUfxTwLEB3coAx3vNN_HymQ"
   },
   "expect": {
     "valid": true,
     "claims": {
       "cnf": {
-        "jkt": "PHlEpyMThxec11tjFLNmYoH-TcpslQR44xAKPI5wAA0"
+        "jkt": "9GmdDUztSd3T40FRJ7s_bbW2XTyH-_9l1by_QuyxiYY"
       },
       "consent_id": "SYNTHETIC-CONSENT-SELFUSE-0001",
-      "run_id": "cf078afec4394ecef73ede60352442b9",
+      "run_id": "892f3f8d45670275c82e10b4cd134170",
       "iat": 1790071200,
       "exp": 1790071500
     }
@@ -27,49 +27,49 @@
   "negatives": [
     {
       "name": "signed by another key",
-      "binding": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImFpcmxvY2stYmluZGluZytqd3QifQ.eyJjbmYiOnsiamt0IjoiUEhsRXB5TVRoeGVjMTF0akZMTm1Zb0gtVGNwc2xRUjQ0eEFLUEk1d0FBMCJ9LCJjb25zZW50X2lkIjoiU1lOVEhFVElDLUNPTlNFTlQtU0VMRlVTRS0wMDAxIiwicnVuX2lkIjoiY2YwNzhhZmVjNDM5NGVjZWY3M2VkZTYwMzUyNDQyYjkiLCJpYXQiOjE3OTAwNzEyMDAsImV4cCI6MTc5MDA3MTUwMH0.A7F7Elup1YJnrPGu00-X69Ygzk2E61aJsOm9t06wwlAlcEeAB4dU7iDMBTm-9ELS_3_Mmpi7TDsq7R7ltW2wTA",
+      "binding": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImFpcmxvY2stYmluZGluZytqd3QifQ.eyJjbmYiOnsiamt0IjoiOUdtZERVenRTZDNUNDBGUko3c19iYlcyWFR5SC1fOWwxYnlfUXV5eGlZWSJ9LCJjb25zZW50X2lkIjoiU1lOVEhFVElDLUNPTlNFTlQtU0VMRlVTRS0wMDAxIiwicnVuX2lkIjoiODkyZjNmOGQ0NTY3MDI3NWM4MmUxMGI0Y2QxMzQxNzAiLCJpYXQiOjE3OTAwNzEyMDAsImV4cCI6MTc5MDA3MTUwMH0.IxPsWBPsMQa1huFDT_HMMR1FkpIdqC_k8qb6_Jnst38WuJs-3KRiEgwW45887J2ozcMCOWg_4obCMON9FE2eKw",
       "expect": {
         "reason": "binding_signature"
       }
     },
     {
       "name": "wrong typ",
-      "binding": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJjbmYiOnsiamt0IjoiUEhsRXB5TVRoeGVjMTF0akZMTm1Zb0gtVGNwc2xRUjQ0eEFLUEk1d0FBMCJ9LCJjb25zZW50X2lkIjoiU1lOVEhFVElDLUNPTlNFTlQtU0VMRlVTRS0wMDAxIiwicnVuX2lkIjoiY2YwNzhhZmVjNDM5NGVjZWY3M2VkZTYwMzUyNDQyYjkiLCJpYXQiOjE3OTAwNzEyMDAsImV4cCI6MTc5MDA3MTUwMH0.2CQQ8JjiDDxQL4RsgFNCztSU-LbRR0hWdemI8iDI-GilNeORMjA7zNn7RtWf6iXq9c2bwLAvVL3Y7vzesJZebw",
+      "binding": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJjbmYiOnsiamt0IjoiOUdtZERVenRTZDNUNDBGUko3c19iYlcyWFR5SC1fOWwxYnlfUXV5eGlZWSJ9LCJjb25zZW50X2lkIjoiU1lOVEhFVElDLUNPTlNFTlQtU0VMRlVTRS0wMDAxIiwicnVuX2lkIjoiODkyZjNmOGQ0NTY3MDI3NWM4MmUxMGI0Y2QxMzQxNzAiLCJpYXQiOjE3OTAwNzEyMDAsImV4cCI6MTc5MDA3MTUwMH0.qfM76x9kz6zMsF8depUeoTK26_RXb92FP03zVJu8NhPuQksprW2GtvzIGtcWrt4-nDS2k7BPH55iuypFyeeDgw",
       "expect": {
         "reason": "binding_malformed"
       }
     },
     {
       "name": "another run",
-      "binding": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImFpcmxvY2stYmluZGluZytqd3QifQ.eyJjbmYiOnsiamt0IjoiUEhsRXB5TVRoeGVjMTF0akZMTm1Zb0gtVGNwc2xRUjQ0eEFLUEk1d0FBMCJ9LCJjb25zZW50X2lkIjoiU1lOVEhFVElDLUNPTlNFTlQtU0VMRlVTRS0wMDAxIiwicnVuX2lkIjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJpYXQiOjE3OTAwNzEyMDAsImV4cCI6MTc5MDA3MTUwMH0.Em5sgDcqvuD5JTXoKr25u_kLep1e8yd4t9m-YET1H0CzCjwDKtyD_28P9DlmJdhtH854mig9tknvkqgbt6iffw",
+      "binding": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImFpcmxvY2stYmluZGluZytqd3QifQ.eyJjbmYiOnsiamt0IjoiOUdtZERVenRTZDNUNDBGUko3c19iYlcyWFR5SC1fOWwxYnlfUXV5eGlZWSJ9LCJjb25zZW50X2lkIjoiU1lOVEhFVElDLUNPTlNFTlQtU0VMRlVTRS0wMDAxIiwicnVuX2lkIjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJpYXQiOjE3OTAwNzEyMDAsImV4cCI6MTc5MDA3MTUwMH0.YxPG7ak2MoA8ucp8LBd9VQ4VU0zcA42zSqJCbRUqMpT739hqYYPNY7mKByLi3785EgaZxSE408PNttvCOd7zjw",
       "expect": {
         "reason": "binding_run"
       }
     },
     {
       "name": "another device key",
-      "binding": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImFpcmxvY2stYmluZGluZytqd3QifQ.eyJjbmYiOnsiamt0IjoiQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSJ9LCJjb25zZW50X2lkIjoiU1lOVEhFVElDLUNPTlNFTlQtU0VMRlVTRS0wMDAxIiwicnVuX2lkIjoiY2YwNzhhZmVjNDM5NGVjZWY3M2VkZTYwMzUyNDQyYjkiLCJpYXQiOjE3OTAwNzEyMDAsImV4cCI6MTc5MDA3MTUwMH0.n3uWzrkfQMbuAhixoZwUIg9EqoCUjtd7p0sY4glRUYjAwEJ7S-1uMUf3fL6UYQUcJGgbvRMP1PccCdShDmnnnQ",
+      "binding": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImFpcmxvY2stYmluZGluZytqd3QifQ.eyJjbmYiOnsiamt0IjoiQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSJ9LCJjb25zZW50X2lkIjoiU1lOVEhFVElDLUNPTlNFTlQtU0VMRlVTRS0wMDAxIiwicnVuX2lkIjoiODkyZjNmOGQ0NTY3MDI3NWM4MmUxMGI0Y2QxMzQxNzAiLCJpYXQiOjE3OTAwNzEyMDAsImV4cCI6MTc5MDA3MTUwMH0.vhq0sfeEj3uliWFiZ1B1oB-IU85l6O9Oq350fbKIwjoYlPSoEeTC-ycVCO-h5NJ9etZwDfbV8ez18t7Y6gxvqg",
       "expect": {
         "reason": "binding_key"
       }
     },
     {
       "name": "no consent id",
-      "binding": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImFpcmxvY2stYmluZGluZytqd3QifQ.eyJjbmYiOnsiamt0IjoiUEhsRXB5TVRoeGVjMTF0akZMTm1Zb0gtVGNwc2xRUjQ0eEFLUEk1d0FBMCJ9LCJjb25zZW50X2lkIjoiIiwicnVuX2lkIjoiY2YwNzhhZmVjNDM5NGVjZWY3M2VkZTYwMzUyNDQyYjkiLCJpYXQiOjE3OTAwNzEyMDAsImV4cCI6MTc5MDA3MTUwMH0.xq6XEyxqX5lfjWvtG63_yfKAyre06egpd0s5jxFrhPnKKsG0GwUKHIvpb9cbReMHqnz1rNtyXJGpgv4d6KinpQ",
+      "binding": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImFpcmxvY2stYmluZGluZytqd3QifQ.eyJjbmYiOnsiamt0IjoiOUdtZERVenRTZDNUNDBGUko3c19iYlcyWFR5SC1fOWwxYnlfUXV5eGlZWSJ9LCJjb25zZW50X2lkIjoiIiwicnVuX2lkIjoiODkyZjNmOGQ0NTY3MDI3NWM4MmUxMGI0Y2QxMzQxNzAiLCJpYXQiOjE3OTAwNzEyMDAsImV4cCI6MTc5MDA3MTUwMH0.4bg_qqnKXEZykzqkE9xYPfMNs5Q0fRjcE3fihmxNGDDSLQvUaLwVbMoWINqhqQX51uB8XRBdoqXY_8U5UbC5nw",
       "expect": {
         "reason": "binding_consent"
       }
     },
     {
       "name": "expired",
-      "binding": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImFpcmxvY2stYmluZGluZytqd3QifQ.eyJjbmYiOnsiamt0IjoiUEhsRXB5TVRoeGVjMTF0akZMTm1Zb0gtVGNwc2xRUjQ0eEFLUEk1d0FBMCJ9LCJjb25zZW50X2lkIjoiU1lOVEhFVElDLUNPTlNFTlQtU0VMRlVTRS0wMDAxIiwicnVuX2lkIjoiY2YwNzhhZmVjNDM5NGVjZWY3M2VkZTYwMzUyNDQyYjkiLCJpYXQiOjE3OTAwNzA2MDAsImV4cCI6MTc5MDA3MDkwMH0.CoQud5oYBc4xKlozQDCpkf6DRO2j1dV0O2ATJUmYXlk0P6iNvrBOj-2vWCX2earLJ0zc4ex_gykvAdfJ6yo9eg",
+      "binding": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImFpcmxvY2stYmluZGluZytqd3QifQ.eyJjbmYiOnsiamt0IjoiOUdtZERVenRTZDNUNDBGUko3c19iYlcyWFR5SC1fOWwxYnlfUXV5eGlZWSJ9LCJjb25zZW50X2lkIjoiU1lOVEhFVElDLUNPTlNFTlQtU0VMRlVTRS0wMDAxIiwicnVuX2lkIjoiODkyZjNmOGQ0NTY3MDI3NWM4MmUxMGI0Y2QxMzQxNzAiLCJpYXQiOjE3OTAwNzA2MDAsImV4cCI6MTc5MDA3MDkwMH0.D8ixpvEnrJgH3l8RX3Ysbm5a3daa0XAnj2J3heSzMACHV6h_lkq4HWJd2iEe2j9qZizdzL675q4geOAGWTPmuQ",
       "expect": {
         "reason": "binding_expired"
       }
     },
     {
       "name": "lives longer than 300 s",
-      "binding": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImFpcmxvY2stYmluZGluZytqd3QifQ.eyJjbmYiOnsiamt0IjoiUEhsRXB5TVRoeGVjMTF0akZMTm1Zb0gtVGNwc2xRUjQ0eEFLUEk1d0FBMCJ9LCJjb25zZW50X2lkIjoiU1lOVEhFVElDLUNPTlNFTlQtU0VMRlVTRS0wMDAxIiwicnVuX2lkIjoiY2YwNzhhZmVjNDM5NGVjZWY3M2VkZTYwMzUyNDQyYjkiLCJpYXQiOjE3OTAwNzEyMDAsImV4cCI6MTc5MDA3MTUwMX0.7jVQ1Ta1cgfuVswwadONxXM-NxxjQEhlb-JtRlvK7dR_WR0UZ7YazBggq1rmBCFJ2TLMH-QyG2whup362ESFLg",
+      "binding": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImFpcmxvY2stYmluZGluZytqd3QifQ.eyJjbmYiOnsiamt0IjoiOUdtZERVenRTZDNUNDBGUko3c19iYlcyWFR5SC1fOWwxYnlfUXV5eGlZWSJ9LCJjb25zZW50X2lkIjoiU1lOVEhFVElDLUNPTlNFTlQtU0VMRlVTRS0wMDAxIiwicnVuX2lkIjoiODkyZjNmOGQ0NTY3MDI3NWM4MmUxMGI0Y2QxMzQxNzAiLCJpYXQiOjE3OTAwNzEyMDAsImV4cCI6MTc5MDA3MTUwMX0.wsancfPYa-43L9jPwvsDOtRP4sBiwReS4UpF0UlHRkLb9_7HSybKHO7Q0zOC11HIHHLc8IWjvTieD99P2c77cw",
       "expect": {
         "reason": "binding_expired"
       }

@@ -5,55 +5,55 @@
     "deviceReplyKey": {
       "kty": "OKP",
       "crv": "X25519",
-      "x": "ULD2FoX66xWvRUmXJmSMGWHqk__sGTAbtdZzK4B-zic"
+      "x": "P9DJWN1E8UVxD9Z1cLXtxQU_yEMQFU945NAXmXUFSlw"
     },
     "bundle": {
       "airlock.bundle": "airlock.attestation.v1",
-      "run_id": "cf078afec4394ecef73ede60352442b9",
+      "run_id": "892f3f8d45670275c82e10b4cd134170",
       "manifest_digest": "sha256:0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c",
       "environment": "sandbox",
       "enc_key": {
         "kty": "OKP",
         "crv": "X25519",
-        "x": "G07XEHYeUhLaOv8k8Gi-o3ZjBQxiVz912giJ1rIKX4g"
+        "x": "oZjskjwh342WUlkzXI9lSNSTD2G1aDyXd-awBydaNQ4"
       },
       "sig_key": {
         "kty": "OKP",
         "crv": "Ed25519",
-        "x": "4ZDbZ_Xthp1eJzZ_yNuMatvMwy9dqSllGL_-VHkKQ_k"
+        "x": "tL4biLHMrvykLQk_3DRHUI4kH41Ds6bH-fr-7GpWQyQ"
       },
       "fi_dh_key": {
         "kty": "OKP",
         "crv": "X25519",
-        "x": "GGa45g2G1ezgdqHAp4EkknfWPAqDle0pFnEXQgjjyj8"
+        "x": "LjYWUXyiG5jI1DUXAHRb42AxewipIqjdYM_yNr5DkDM"
       },
-      "fi_key_nonce": "5wSQOQlXCVSmU9V2gfk12Bo+AhUJ+zPDSEgL10Z5C7g=",
+      "fi_key_nonce": "ebMlbQ+H2LV4cJBTBPHqjNIcIw+6IR47Kq6jXvUzHPU=",
       "fi_key_expiry": "2026-09-22T10:30:00Z",
-      "device_key_jkt": "PHlEpyMThxec11tjFLNmYoH-TcpslQR44xAKPI5wAA0",
+      "device_key_jkt": "9GmdDUztSd3T40FRJ7s_bbW2XTyH-_9l1by_QuyxiYY",
       "reply_key": {
         "kty": "OKP",
         "crv": "X25519",
-        "x": "ULD2FoX66xWvRUmXJmSMGWHqk__sGTAbtdZzK4B-zic"
+        "x": "P9DJWN1E8UVxD9Z1cLXtxQU_yEMQFU945NAXmXUFSlw"
       }
     },
     "attestation": {
       "mode": "mock",
-      "token": "eyJhbGciOiJFUzI1NiJ9.eyJub25jZSI6IjhmZjNiZDMzNGFhZjljNmUxODYyM2Y0YzFmZWQwZjk0ZGM1YzIwYzkxNjZjMTU5MTliM2ViZjdiYjYxM2Y0MzIiLCJ1a2lEaWdlc3QiOiJzaGEyNTY6YTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMSIsImFnZW50TWFuaWZlc3REaWdlc3QiOiJzaGEyNTY6MGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYyIsImRlYnVnIjpmYWxzZSwicGxhdGZvcm0iOiJtb2NrIFREWCAobm90IGhhcmR3YXJlKSJ9.vrMWHr1pzvUCcj9UuY3cfOjLprDms4cy-0nVaM6IKGFM-FUsctDpRR_yFadBgTEbKel8aWd5-uzO7NwGFqo91w"
+      "token": "eyJhbGciOiJFUzI1NiJ9.eyJub25jZSI6ImNmYWNiMzdjY2YxMTQ2ZTFjMjQ3OTcxYWNiMDg3NWZlNzUwMGNlNDNhZjJiNjYxMzBjNTliOTBiMGZhNmI5MmEiLCJ1a2lEaWdlc3QiOiJzaGEyNTY6YTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMSIsImFnZW50TWFuaWZlc3REaWdlc3QiOiJzaGEyNTY6MGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYyIsImRlYnVnIjpmYWxzZSwicGxhdGZvcm0iOiJtb2NrIFREWCAobm90IGhhcmR3YXJlKSJ9.Je0Yy-wTapipkbuDak3-awV_YTwHY7GcmetK99odpiEFcftyTVP99ioUMUZ8h-gjZCoiacZJvprCToL-zr9Kgg"
     },
     "trust": {
       "listSigner": {
         "kty": "EC",
         "crv": "P-256",
-        "x": "3eUg3nY5GPG2QpuIY_-9O8c-EhltVvaRF7ULZVJGbE8",
-        "y": "UkgYAlOGBiqYQgjblRWLyzmMLK6BfQqI3E2OMI-W1IM"
+        "x": "cNNtIGDKb2j57mbQOoDHGgtcuLfvPJNT7H7x6-hPe9I",
+        "y": "epX6n4PlIyJ_SEMlQmfr78E6tz29P83yya3I3pipVR8"
       },
       "hardwareRoot": {
         "kty": "EC",
         "crv": "P-256",
-        "x": "9NOhfRe9sTMIqWSPAY1seZkuob2xGQHwB2YMkiIVWg4",
-        "y": "kw9x8U1BUaIjDN-r6NKLrwNT5bBpACLoYsH7mnm58Fo"
+        "x": "XiAigkRT5vopKV5wqsSJVmYv9So41cDv20D6mTAMzjk",
+        "y": "NvQ6AcPqPvKxcCh09lVBW7_Inxjdp3iiLJVp9Wjrwc0"
       },
-      "approvedList": "eyJhbGciOiJFUzI1NiIsImtpZCI6Im1vY2stbGlzdCIsInR5cCI6ImFpcmxvY2stYXBwcm92ZWQrand0In0.eyJzY2hlbWEiOiJhaXJsb2NrLmFwcHJvdmVkLnYxIiwiaXNzdWVkX2F0IjoiMjAyNi0wOS0yMlQxMDowMDowMC4wMDBaIiwicGFpcnMiOlt7Im5vZGVfaW1hZ2UiOiJhaXJsb2NrLW5vZGUtbW9jay0xLTAtMCIsInVraV9kaWdlc3QiOiJzaGEyNTY6YTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMSIsImFnZW50X21hbmlmZXN0X2RpZ2VzdCI6InNoYTI1NjowYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjIn1dfQ.Cjexa1VJNqKO9GHcjZEEThBoDPIFiLvXGAvlpSuV1SDAgBK5uxq3ZhQdrvx7UCk8J3YZRyYukOovWTyCVG93dA"
+      "approvedList": "eyJhbGciOiJFUzI1NiIsImtpZCI6Im1vY2stbGlzdCIsInR5cCI6ImFpcmxvY2stYXBwcm92ZWQrand0In0.eyJzY2hlbWEiOiJhaXJsb2NrLmFwcHJvdmVkLnYxIiwiaXNzdWVkX2F0IjoiMjAyNi0wOS0yMlQxMDowMDowMC4wMDBaIiwicGFpcnMiOlt7Im5vZGVfaW1hZ2UiOiJhaXJsb2NrLW5vZGUtbW9jay0xLTAtMCIsInVraV9kaWdlc3QiOiJzaGEyNTY6YTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMSIsImFnZW50X21hbmlmZXN0X2RpZ2VzdCI6InNoYTI1NjowYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjIn1dfQ.x5E6YnKDlvUFeF32arp7hKa4tXzQZXLdTJQWqDVshhx5smUwnmgTyz5IRWblbUK19qGFFLf5X3UIwZjjOvUTvg"
     },
     "policy": {
       "requireNonDebug": true
@@ -61,14 +61,14 @@
   },
   "expect": {
     "verified": true,
-    "nonce": "8ff3bd334aaf9c6e18623f4c1fed0f94dc5c20c9166c15919b3ebf7bb613f432",
+    "nonce": "cfacb37ccf1146e1c247971acb0875fe7500ce43af2b66130c59b90b0fa6b92a",
     "summary": {
-      "runId": "cf078afec4394ecef73ede60352442b9",
+      "runId": "892f3f8d45670275c82e10b4cd134170",
       "environment": "sandbox",
       "ukiDigest": "sha256:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
       "nodeImage": "airlock-node-mock-1-0-0",
       "agentManifestDigest": "sha256:0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c",
-      "deviceKeyJkt": "PHlEpyMThxec11tjFLNmYoH-TcpslQR44xAKPI5wAA0",
+      "deviceKeyJkt": "9GmdDUztSd3T40FRJ7s_bbW2XTyH-_9l1by_QuyxiYY",
       "fetchKeyExpiresAt": "2026-09-22T10:30:00.000Z",
       "debug": false
     }
