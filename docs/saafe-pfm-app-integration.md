@@ -6,8 +6,9 @@ This guide goes with the briefing *PFM self-use with attested processing* (draft
 2026-12-07, prepared for Saafe) and Octic's *Getting started as an FIU* for the
 Airlock platform. It says what Saafe's mobile app, Saafe's backend and Saafe's AA
 server have to add so that a customer's own financial information can be analysed in
-an attested confidential VM instead of on the phone, with the app verifying the enclave
-first and only the app able to open the result.
+an attested confidential VM instead of on the phone. Airlock verifies the enclave's
+hardware evidence; the app checks Airlock's verdict and the session bundle before it
+authorises any fetch, and only the app can open the result.
 
 Airlock's `self_use` run mode (Octic ADR 0041, plan 066) is the platform side of this
 design. The enclave acts as the customer's AA-client device for one access: Saafe's AA
@@ -17,7 +18,9 @@ through Saafe's AA under that binding.
 The reference implementation is the `reference-client/` folder of the integration kit this
 guide ships in, TypeScript. Saafe builds in Kotlin, so the TypeScript is the executable
 specification and the acceptance tests, not code to ship. Where it and Airlock's contract
-fixtures ever disagree, the fixtures are right.
+fixtures ever disagree, the fixtures are right. **The reference and its vectors still do
+the earlier, device-side hardware check** (section 9, package A); where they disagree with
+this guide on step 5, this guide is right.
 
 Read first:
 
@@ -37,7 +40,10 @@ Read first:
 
 ## 1. What exists today, and what the design adds
 
-**Today.** A PFM enclave runs on the Sahamati Airlock deployment: the PFM Categorisation
+**Today.** Both Airlock deployments, Sahamati's and Saafe's own (`airlock.saafe.in`), run
+1.0.0-beta.58, the first release with `self_use`. No self-use run has taken place on
+either. A PFM enclave runs in `fiu` mode on both: on Saafe's, workload
+`saafe-prod.pfm-agent.v1`, with sandbox and production runs completed. On Sahamati's, the PFM Categorisation
 Agent (v3, a small classifier distilled from Gemma, numpy at runtime, 74 MB image), run
 mode `fiu` (called `data_fetch` before Airlock's run-mode rename; old chains still say
 `data_fetch` and read as `fiu`), image source `own`, purpose code 103 against the sandbox
@@ -56,7 +62,7 @@ orchestrator sees plaintext, and the reply is not sealed to the device.
 | Whose access | The FIU's, under its entity credentials | The customer's own, purpose 102 (CT019) |
 | Who fetches from the AA | The orchestrator, as the FIU | The orchestrator, as the customer's device, under a binding Saafe issued for this run and one consent |
 | The fetch key (ReBIT `KeyMaterial`) | Made in the run | Made in the run, its nonce and expiry in the attested bundle |
-| What the device verifies | Nothing | The raw vTPM and TDX evidence over the bundle, against roots and a signed approved list |
+| What the device verifies | Nothing | The bundle's own fields, and that Airlock's api verified the hardware evidence over that bundle (its verdict) |
 | Who can open the reply | The organisation's reply key | Only the device whose X25519 reply key is in the bundle; Airlock refuses to return it any other way |
 | The agent's network | As the manifest names | None, whatever the manifest names |
 
@@ -74,11 +80,11 @@ VMs (sandbox and production), never on per-run VMs.
 | 1 | Customer | Taps Analyse |
 | 2 | App → backend | Opens a self-use session, sending its X25519 reply key. The backend starts an Airlock run with mode `self_use` and that reply key |
 | 3 | Enclave | Makes, in memory, the ReBIT fetch key (`fi_dh_key`) and a P-256 **device key**, and builds the session bundle: both, the reply key, the KeyMaterial nonce and expiry (30 minutes), the run id, the agent manifest digest. Evidence nonce = SHA-256 of the bundle in RFC 8785 form, lowercase hex |
-| 4 | Backend → app | The bundle and the raw evidence, unchanged |
-| 5 | App | Verifies on the device (table below) |
+| 4 | Backend → app | The bundle, the raw evidence and Airlock's verdict, unchanged |
+| 5 | App | Checks the bundle and Airlock's verdict (table below) |
 | 6 | Customer | Sees what was verified; Continue or Stop |
 | 7 | App | Creates the self-use consent (purpose 102), which the customer approves as today |
-| 8 | App → Saafe AA | Asks Saafe to **bind** the enclave's device key to this customer and this consent, sending the consent id and the bundle and attestation it verified. Saafe checks the attestation against the bundle's nonce itself, does whatever customer approval it requires, and returns the binding for the device key and run the bundle names: a short-lived signed token (section 6) |
+| 8 | App → Saafe AA | Asks Saafe to **bind** the enclave's device key to this customer and this consent, sending the consent id and the bundle and attestation it checked. Saafe checks the attestation against the bundle's nonce itself, does whatever customer approval it requires, and returns the binding for the device key and run the bundle names: a short-lived signed token (section 6) |
 | 9 | App → backend | Hands in the consent id and the binding. The backend passes them to the run with a signed request |
 | 10 | Enclave | Checks the binding (Saafe's key, this run, this device key, not expired) and the consent artefact (signed by Saafe, purpose 102, DataLife at most 7 days, valid now). Refuses before any fetch if either fails |
 | 11 | Enclave → Saafe AA → bank | Fetches the consent and the FI as the bound device: every call carries the binding and a DPoP proof by the device key; the FI request's `KeyMaterial` is `fi_dh_key` |
@@ -97,15 +103,15 @@ unless all of these hold, and each has a named failure the UI shows:
 | The bundle is well formed: `airlock.attestation.v1`, run id, manifest digest, `fi_dh_key`, and all four self-use fields | `bundle` |
 | The bundle's `reply_key` is this device's | `reply-key` |
 | `fi_key_expiry` is in the future (there is time to bind and fetch) | `fetch-key-expired` |
-| The hardware evidence verifies against the roots | `evidence` |
-| The evidence nonce equals hex(SHA-256(JCS(bundle))) | `nonce-mismatch` |
-| The TD is not in debug mode (production policy) | `debug-build` |
-| The measured agent digest equals the bundle's `manifest_digest` | `agent-mismatch` |
-| The approved list verifies against the key-list signer, with typ `airlock-approved+jwt` | `list-signature` |
-| The measured node image (UKI digest) and agent digest are a pair on that list | `image-not-approved` |
+| `attestation.mode` is `confidential_vm` (a `dev` token attests nothing) | `not-attested` |
+| Airlock's `verdict` is present and `ok` is true | `not-verified` |
+| The bundle's `environment` is `production` (a sandbox build may allow `sandbox`) | `environment` |
+| The verdict's `tcb` is `up_to_date` (production policy) | `tcb-out-of-date` |
 
-The device checks the evidence itself. It does not rely on Airlock's `verdict`, a token
-issued by a third party, or Saafe's backend having checked anything.
+The hardware checks are Airlock's (section 3.4). A passing verdict means Airlock's api
+verified the evidence over this bundle's nonce, refused a debuggable VM, matched the node
+image to the released list and found the manifest version allowed to run. The app does
+not repeat them.
 
 ## 3. What Saafe's app supplies
 
@@ -120,7 +126,7 @@ interface SelfUseAa {
 
 `createConsent` is Saafe's existing self-use consent code; `purposeCode` is `102`
 (CT019, Self Use Financial Information), with DataLife at most 7 days. `bind` is the
-new call (section 4.2). Pass the bundle and attestation exactly as the app verified them at step 5.
+new call (section 4.2). Pass the bundle and attestation exactly as the app received them at step 4.
 The AA takes the device key and the run from the bundle, never from anything else the
 caller says: the binding authorises whoever holds that device key.
 
@@ -134,9 +140,10 @@ suspend fun confirm(verified: VerifiedAttestation): Boolean
 ```
 
 Show the customer that processing will take place outside the device and what was
-verified: run id, node image, agent manifest digest, platform, debug state, the device
-key thumbprint they are about to authorise and until when (`fi_key_expiry`), that the
-device's own reply key is in the evidence, and which verifier checked it. Return their
+verified: run id, node image, agent manifest digest, the device key thumbprint they are
+about to authorise and until when (`fi_key_expiry`), that the device's own reply key is
+in the bundle, and that Airlock's api verified the hardware (the verdict's
+`image.version`, `tcb` and `verified_at`). Return their
 decision. Nothing is requested from the AA before this returns true.
 
 ### 3.3 The enclave client (steps 2, 9, 14)
@@ -144,34 +151,47 @@ decision. Nothing is requested from the AA before this returns true.
 The app talks to Saafe's backend, never to Airlock. All calls are outbound:
 
 ```
-POST {base}/v1/selfuse/sessions                { replyKey }               → { sessionId, bundle, attestation }
+POST {base}/v1/selfuse/sessions                { replyKey }               → { sessionId, bundle, attestation, verdict }
 POST {base}/v1/selfuse/sessions/{id}/binding   { consentId, binding }     → 202
-GET  {base}/v1/selfuse/sessions/{id}/output                               → { suite, enc, ct } | 202 while running
+GET  {base}/v1/selfuse/sessions/{id}/output                               → { suite, enc, ct } | 202 while running (section 4.1)
 GET  {base}/v1/selfuse/sessions/{id}/record                               → access record
 ```
 
 `replyKey` is a JWK, `{ "kty": "OKP", "crv": "X25519", "x": "<base64url, 32 bytes>" }`.
-`bundle` and `attestation` must reach the app unchanged: the app verifies them. The
+`bundle`, `attestation` and `verdict` must reach the app unchanged. The
 backend cannot open the output and must not try.
 
-### 3.4 The evidence verifier (step 5)
+### 3.4 Airlock's verdict (step 5)
 
-```kotlin
-interface EvidenceVerifier {
-    suspend fun verify(attestation: JsonElement, roots: TrustRoots): Measurements
-}
-data class Measurements(val nonce: String, val ukiDigest: String, val agentManifestDigest: String, val debug: Boolean, val platform: String?)
+The app does not verify the hardware evidence. Airlock's api already does, when the
+enclave opens its session: the Go verifier that `airlock seal` uses checks the vTPM
+quote against the cloud provider's root, the TDX quote against Intel's root, the event
+log replayed to the measurements, that the TD is not debuggable, and that the quote's
+nonce is the hash of this bundle. It also checks the node image against the released
+list and the manifest version against the organisation's policy. A session that fails
+is refused; one that passes is stored with a verdict. `GET /v1/runs/<id>/evidence`
+returns `{ id, run_id, bundle, attestation, attestation_verified, verdict }`, where
+`verdict` is:
+
+```json
+{ "ok": true, "image": { "version": "<node image release>", "image": "<GCE image>" },
+  "mr_td": "<hex>", "firmware": "listed | endorsed", "tcb": "up_to_date | <error text>",
+  "instance": { "project_id": "…", "zone": "…", "instance_id": "…", "instance_name": "…" },
+  "verifier": "<verifier build>", "boot": "first | restart:<n>", "verified_at": "<RFC 3339>" }
 ```
 
-This is still not implemented anywhere for a phone. It has to do what Octic's
-`airlock seal` does on an FIU's machine: the vTPM quote against the cloud provider's
-root, the TDX quote against Intel's root, the event log replayed to the measurements,
-the nonce read from the quote. Octic plans to offer its Go verifier
-(`attest/confidentialvm_verify.go`) built for Android with gomobile; Saafe may port it
-instead (section 8). Until it exists, the app refuses every real enclave by name.
+`instance` may be null. `verdict` is null when the api did not verify: a `dev` token, or a
+deployment with no verifier. The app refuses null. `tcb` carries error text only when
+the deployment records TCB failures rather than refusing them
+(`ATTESTATION_TCB_ENFORCE` off).
 
-The remaining checks (nonce over the bundle, approved list, reply key, expiry, debug)
-are small; port them from the reference.
+What this trusts: the verdict is not signed. The app takes it from Saafe's backend,
+which took it from Octic's api, so the customer relies on both for the hardware check.
+The raw attestation travels with it and is kept with the access record, so a customer
+or auditor can re-check a run later with `airlock seal`.
+
+The remaining checks (bundle shape, reply key, expiry, mode, environment, TCB) are
+small; port them from the reference once it is updated (section 9, package A).
 
 ### 3.5 Device keys
 
@@ -192,9 +212,9 @@ your backend"). The organisation's run mode is `self_use`, set by Octic.
 
 | Session API call | Airlock calls behind it |
 |---|---|
-| `POST /sessions { replyKey }` | `POST /v1/workloads/<id>/runs` with `environment`, `request: { source: "rebit", rebitServerId }`, `replyKey` (the JWK) and no consent id. Poll the dispatch, find the run. Poll `GET /v1/runs/<id>/evidence` until the session is attested; return its `bundle` and `attestation` (`{ mode, token }`) unchanged, with the run id |
+| `POST /sessions { replyKey }` | `POST /v1/workloads/<id>/runs` with `environment`, `request: { source: "rebit", rebitServerId }`, `replyKey` (the JWK) and no consent id. Poll the dispatch, find the run. Poll `GET /v1/runs/<id>/evidence` until the session is attested; return its `bundle`, `attestation` (`{ mode, token }`) and `verdict` unchanged, with the run id |
 | `POST /sessions/{id}/binding { consentId, binding }` | `PUT /v1/runs/<id>/self-use` with `{ consentId, binding }` (204), then `PUT /v1/runs/<id>/request` with the signed request; a self-use manifest requires one |
-| `GET /sessions/{id}/output` | `GET /v1/runs/<id>/output` when the run ends: the envelope Airlock sealed to the device, returned as is |
+| `GET /sessions/{id}/output` | `GET /v1/runs/<id>/output`: the envelope Airlock sealed to the device, returned as is. Until it is ready Airlock answers 404 `OUTPUT_NOT_FOUND` or 409 `OUTPUT_EVIDENCE_PENDING` with `details.reason`; answer 202 for those, except `run_halted`, which is final |
 | `GET /sessions/{id}/record` | `GET /v1/runs/<id>/chain`: receipts and the reply note; no financial information |
 
 Refusals the backend should pass on by name:
@@ -203,13 +223,19 @@ Refusals the backend should pass on by name:
 |---|---|
 | 400 `RUN_MODE_REQUEST_MISMATCH`, `reply_key_required` | Start run had no reply key |
 | 400 `RUN_MODE_REQUEST_MISMATCH`, `plaintext_consent` | Start run named a consent id; a self-use run takes it at hand-in |
-| 400 `RUN_MODE_REQUEST_MISMATCH`, `self_use_needs_org_vm` | The organisation has no org VM for this environment |
+| 400 `RUN_MODE_REQUEST_MISMATCH`, `self_use_needs_org_vm` | The run would land on a per-run VM; self-use runs only on the organisation's own VM |
+| `NO_ORG_VM` | The organisation has no org VM for this environment |
+| 409 `NOT_A_SELF_USE_RUN` | Hand-in to a run that is not self-use |
+| 403 `REQUEST_FORBIDDEN` | Hand-in to another organisation's run (hand-in needs `run:start`) |
 | 409 `SELF_USE_HAND_IN_EXISTS` | A second hand-in for the run |
 | 409 `RUN_NOT_OPEN` | The session expired; start a new one |
 | `binding.refused` in the chain | The binding failed a check (section 6); nothing was fetched |
 
-The backend does not see the device's verification, and must not treat Airlock's
-`verdict` as it.
+The backend passes the verdict on unchanged. It must not drop a null verdict or put its
+own judgement in place of it; the app decides.
+
+The hand-in window is set by `fi_key_expiry` (30 minutes from the session's start), not
+by the api session's lifetime (2 hours): bind and hand in within it.
 
 ### 4.2 The AA server: the binding and the customer-side API
 
@@ -240,13 +266,15 @@ is signed by Saafe as for any consent.
 | The attested key as ReBIT KeyMaterial | Built. `fi_dh_key` with `fi_key_nonce` and `fi_key_expiry`, attested in the bundle |
 | AA credentials in the run | None are held. The enclave fetches under the one-access binding, which only its device key can use |
 | The self-use consent check | Built. Signed by `consentSigner`, purpose 102, DataLife at most 7 days, valid now, the consent the binding names. The data-consumer field is not checked: what it holds for self-use is open |
-| Raw evidence | Built. `GET /v1/runs/<id>/evidence` |
+| Raw evidence and the verdict | Built. `GET /v1/runs/<id>/evidence` |
 | The approved list | Built. `GET /.well-known/airlock-approved.json`, signed by the key-list signer |
-| The access record | Partly. The chain has every step, including `binding.verified` with the consent id; the reply note does not yet carry the consent id or the binding digest |
+| The access record | Built, but for one item. The chain has every step, including `binding.verified`, and the reply note carries the consent id; it does not carry the binding digest |
 
 Still to come from Airlock:
 
-- The Android verifier (section 3.4).
+- Airlock's own text still says the phone does not rely on the verdict: the evidence
+  route's description, its schema and the OpenAPI, ADR 0041 and plan 066. They change to
+  match this guide.
 - Promotion refusing a self-use version without `selfUseBindingKey` and `consentSigner`.
   Today such a version is promoted and every run refuses at start.
 - **Names are not always masked.** The input scan masks holders' names only from a ReBIT
@@ -279,7 +307,8 @@ Still to come from Airlock:
 }
 ```
 
-Nonce in the evidence: `hex(SHA-256(JCS(bundle)))`, lowercase. Reject a bundle that has
+Nonce in the evidence: `hex(SHA-256(JCS(bundle)))`, lowercase. Airlock's api checks it;
+the app does not need to. Reject a bundle that has
 some but not all of the four self-use fields.
 
 **Binding** (Airlock stand-in): compact JWS, header `{ "alg": "ES256", "typ": "airlock-binding+jwt" }`,
@@ -295,9 +324,11 @@ signed by Saafe's binding key (`selfUseBindingKey` in the manifest):
 
 **DPoP proof** (RFC 9449), on every call the enclave makes to the AA: ES256 by the device
 key, header `typ: dpop+jwt` with the public `jwk`, claims `htm`, `htu`, `iat`, `jti`.
-No `ath` yet.
+No `ath` yet. Airlock sends `htm` = `POST` on every proof; an AA that serves any of these
+calls as GET will reject it.
 
-**Approved list**: `GET /.well-known/airlock-approved.json` → `{ "jws": "<compact JWS>" }`,
+**Approved list** (the app does not fetch it; it stays published for anyone re-checking a
+run, and is empty on both deployments today): `GET /.well-known/airlock-approved.json` → `{ "jws": "<compact JWS>" }`,
 header `{ "alg": "ES256", "kid", "typ": "airlock-approved+jwt" }`, verified under the
 deployment's key-list root. Payload:
 
@@ -309,7 +340,6 @@ deployment's key-list root. Payload:
 }
 ```
 
-Match the measured UKI digest and agent digest; `node_image` is for display.
 
 **Reply**: Airlock's envelope `{ "suite": "HPKE-base/X25519-HKDF-SHA256/HKDF-SHA256/ChaCha20Poly1305", "enc": "<base64url>", "ct": "<base64url>" }`,
 HPKE base mode, no AAD, info `airlock.reply.v1|<run_id>|<manifest_digest>`. HPKE's
@@ -349,7 +379,7 @@ What to port, by reference file (all under `reference-client/`).
 | Reference | Port | Library |
 |---|---|---|
 | `src/selfuse/bundle.ts` | Bundle types, JCS nonce | An RFC 8785 canonicaliser (for example `java-json-canonicalization`); SHA-256 from the JDK |
-| `src/selfuse/evidence.ts` | Policy, the nine checks, the approved-list JWS | Nimbus JOSE+JWT for ES256 JWS; the hardware verifier is section 3.4 |
+| `src/selfuse/evidence.ts` | Policy: the seven checks of step 5 (the reference still has the earlier nine; package A) | kotlinx.serialization |
 | `src/selfuse/hpke.ts` | Envelope seal and open, X25519 keys | Tink HPKE: DHKEM X25519-HKDF-SHA256, HKDF-SHA256, ChaCha20-Poly1305 |
 | `src/selfuse/attested.ts` | The flow and its interfaces (`SelfUseAa`, `EnclaveClient`) | Coroutines |
 | `src/selfuse/answer.ts` | Answer normalisation | kotlinx.serialization |
@@ -358,7 +388,7 @@ What to port, by reference file (all under `reference-client/`).
 Then the acceptance tests in `tests/attested.test.ts` translated one to one, driven by
 conformance vectors (the kit's `reference-client/vectors/`; section 9): Airlock's `bundle-self-use.json` (canonical form and nonce; in the
 reference as `reference-client/tests/fixtures/bundle-self-use.json`, with the test that reproduces it), an
-evidence sample and the roots it verifies under, an approved list and its signer, a
+evidence response with a passing verdict and refusals for each check of step 5, a
 binding and the key that signed it, a session reply key pair (synthetic), and an
 envelope sealed to it for a known run id and manifest digest. Byte-for-byte agreement on
 the nonce and a successful open of the envelope are what make the port trustworthy.
@@ -368,8 +398,8 @@ Steps:
 1. Port the protocol files and run the vectors.
 2. Implement `SelfUseAa` over Saafe's self-use consent code and the new binding call.
 3. Implement `confirm` with Saafe's UI. Show every field of the verified summary.
-4. Carry the trust material in configuration: the key-list root, the hardware roots the
-   verifier needs; fetch the approved list per session. Keep the production debug rule.
+4. Keep the production rules in configuration: `confidential_vm` only, `production`
+   environment only, TCB up to date.
 5. Keep the session key on the device; "forget this device" replaces it and deletes
    everything sealed to it.
 6. Build the backend's session API over the Airlock routes in section 4.1.
@@ -385,9 +415,10 @@ Steps:
 | Saafe's binding: format, signing key, customer approval step, lifetime, how Saafe verifies the evidence before binding | Airlock's stand-in in sections 4.2 and 6 until Saafe specifies its own |
 | PII masking: holders' names outside a ReBIT Profile, names in narrations, email addresses | Not masked today (section 5) |
 | Saafe's customer-side API and how a bound device proves possession | Stand-in: ReBIT shapes, `Authorization: Binding`, DPoP |
-| The KeyMaterial curve the AA and FIPs accept | Airlock sends `X25519` (PEM SPKI) and refuses `Curve25519`. The AA and FIPs must accept it before a real fetch |
+| The KeyMaterial curve the FIPs accept | Airlock sends `X25519` (PEM SPKI) and refuses any other curve, including the ReBIT default `Curve25519`. The FIPs behind Saafe's AA encrypt to it, so it is a question for Saafe about its FIPs. If they accept only `Curve25519`, the change is Airlock's (its plan 029, W5), not Saafe's |
 | What the consent artefact's data consumer holds for self-use | To settle with the AA; Airlock does not check it yet |
-| A device-side TDX/vTPM verifier | Not implemented; Octic's Go verifier via gomobile, or Saafe's port |
+| Who the customer relies on for the hardware check | Octic's api and Saafe's backend (section 3.4). The verdict is not signed; signing it with an Airlock key would take Saafe's backend out of that trust. Not built |
+| Sahamati's condition (b), "the device verifies before the FI request" | This guide departs from it: Airlock verifies and the device checks Airlock's verdict. The draft proposal needs rewording to match |
 | Whether Android Keystore can hold an X25519 agreement key | Not verified |
 | Whether a result on the device inherits the 7-day data life of the raw data | Not stated in CT019; the reference deletes it after 7 days |
 | Who operates the enclave's organisation | Open. In this design the enclave is a device of Saafe's AA client; CC035 and RBI para 14(6) and 14(8) bear on whether Saafe, Octic or a third party runs it |
@@ -400,42 +431,37 @@ The reference app refuses records not marked synthetic.
 
 The kit gives Saafe the guide, a runnable reference, a session API spec
 (`spec/session-api.openapi.yaml`), a Kotlin skeleton (`kotlin/SelfUse.kt`) and conformance
-vectors (`reference-client/vectors/`). Four work packages finish it. Each lists what it
+vectors (`reference-client/vectors/`). Three work packages finish it, then an end-to-end run (D). Each lists what it
 needs from others and how to know it is done.
 
 **A. The app (Saafe mobile).** Needs: nothing outside Saafe to start.
 1. Port the protocol files (section 7) into the skeleton and make `kotlin/SelfUse.kt` build.
-2. Pass the vectors: `01` nonce, `02` verified session, `03` seven refusals by name, `04`
-   approved list, `05` binding, `06` reply envelope. The hardware step in `02` and `03` is
-   the mock's JWS; a real verifier replaces only that step (package D).
+2. Pass the vectors: `01` nonce, `05` binding, `06` reply envelope as they stand. `02`
+   verified session and `03` refusals are to be regenerated for the step-5 checks of this
+   guide (a verdict, not a hardware step), and `04` approved list is dropped; the
+   reference's `evidence.ts` and its tests change with them. Until then, skip `02` to `04`.
 3. Implement `SelfUseAa` on Saafe's self-use consent code (purpose 102, DataLife at most 7 days).
 4. Build the confirmation screen with every field of the verified summary (section 3.2).
 5. Store the sealed result, the verification record, the consent id and the access record; delete them 7 days after the fetch.
-Done when: all six vectors pass in the app's test suite, and the reference's
+Done when: the vectors pass in the app's test suite, and the reference's
 `tests/attested.test.ts` cases each have a Kotlin equivalent that passes.
 
-**B. The backend (Saafe).** Needs from Octic: the Airlock client credential and the organisation's `self_use` run mode (guide 4.1); the workload id and agent version for the PFM agent.
+**B. The backend (Saafe).** Needs from Octic: the Airlock client credential and the organisation's `self_use` run mode (guide 4.1); the workload id and agent version for the PFM agent. The agent's self-use version needs `signedRequest: required`, `consentSigner` and `selfUseBindingKey` (a P-256 JWK); promoting it to production needs a finished sandbox self-use run.
 1. Implement the four routes in `spec/session-api.openapi.yaml` over the Airlock calls in section 4.1.
-2. Relay `bundle` and `attestation` unchanged; return the sealed output unopened; pass Airlock refusals on by name.
-3. Never treat Airlock's `verdict` as the device's verification.
-Done when, against the sandbox: `POST /sessions` returns the `bundle` and `attestation` byte for byte as Airlock's `GET /v1/runs/<id>/evidence` gave them; hand-in is accepted and `/output` returns the sealed envelope unchanged; each refusal in section 4.1 surfaces by name. The reference client pointed at your backend ("AA backend session API URL") reaches the confirmation step only once a device verifier exists (package D); before that it stops at `evidence`, which is correct.
+2. Relay `bundle`, `attestation` and `verdict` unchanged; return the sealed output unopened; pass Airlock refusals on by name.
+Done when, against the sandbox: `POST /sessions` returns the `bundle`, `attestation` and `verdict` byte for byte as Airlock's `GET /v1/runs/<id>/evidence` gave them; hand-in is accepted and `/output` returns the sealed envelope unchanged; each refusal in section 4.1 surfaces by name. The reference client pointed at your backend ("AA backend session API URL") reaches the confirmation step once it is updated to check the verdict (package A).
 
 **C. The AA server (Saafe).** Needs from Octic: the agent manifest fields `selfUseBindingKey` and `consentSigner` set to Saafe's public keys; Airlock's stand-in (`POST /sandbox/bindings`) as the behavioural reference.
 1. Issue the binding (section 4.2 and 6): verify the attestation against the bundle's nonce, take the device key and run from the bundle, sign ES256 with typ `airlock-binding+jwt`, at most 300 seconds.
 2. Serve the bound device: consent and FI requests carrying `Authorization: Binding` and a DPoP proof; sign responses as today.
-3. Accept the enclave's `X25519` KeyMaterial curve (section 8).
+3. Confirm that Saafe's FIPs accept the enclave's `X25519` KeyMaterial curve (section 8).
 Done when: `reference-client/vectors/05-binding.json` accepts what your AA issues (check the claims and header against it), and an enclave run in the sandbox reaches `fi.received`.
 
-**D. The device evidence verifier.** Needs from Octic: its Go verifier (`attest/confidentialvm_verify.go`) built for Android with gomobile, or the specification to port; the trust roots and node images Airlock publishes.
-1. Implement `EvidenceVerifier` (section 3.4): vTPM quote to the cloud root, TDX quote to Intel's root, event log replayed to the measurements, nonce from the quote.
-2. Fetch the approved list per session and keep the production debug rule.
-Done when: a real sandbox attestation verifies on a device and yields the measurements the approved list names, and a tampered one is refused as `evidence` or `nonce-mismatch`. Until then the app refuses every real enclave by name, which is the correct behaviour.
-
-**E. End to end, sandbox.** Needs A to D, the organisation's sandbox VM, a sandbox consent and synthetic data.
+**D. End to end, sandbox.** Needs A to C, the organisation's sandbox VM, a sandbox consent and synthetic data.
 Run the 14 steps once with the app on a device or emulator; keep the chain export (`GET /v1/runs/<id>/chain`) and check the receipts against section 6 (`enclave.attested` to `data.deleted`, `output.released` with `destination` = `device`).
 Done when: the app shows the insights, the access record lists the receipts, and the chain verifies with `airlock verify-note`.
 
-**Send to Sahamati when A passes:** the vector results; and from E the chain export, so the receipts and the nonce can be compared.
+**Send to Sahamati when A passes:** the vector results; and from D the chain export, so the receipts and the nonce can be compared.
 
 ## References
 
