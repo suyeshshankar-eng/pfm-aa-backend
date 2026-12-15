@@ -67,9 +67,9 @@ orchestrator sees plaintext, and the reply is not sealed to the device.
 | The agent's network | As the manifest names | None, whatever the manifest names |
 
 What is the same in both: the orchestrator holds plaintext. It has to, to strip PII
-from the input before the agent reads it and from the output before it leaves. The
-stripping is not complete yet: see section 5. The
-agent never holds an AA credential. Keys are zeroised and the vault wiped after each
+from the input before the agent reads it and from the output before it leaves. PII is
+stripped at two layers: in the AA's response, and by Airlock's PII stripper in the
+enclave (section 5). The agent never holds an AA credential. Keys are zeroised and the vault wiped after each
 run; core dumps are off on the node image. Self-use runs only on an organisation's own
 VMs (sandbox and production), never on per-run VMs.
 
@@ -264,13 +264,15 @@ Still to come from Airlock:
 - The Android verifier (section 3.4).
 - Promotion refusing a self-use version without `selfUseBindingKey` and `consentSigner`.
   Today such a version is promoted and every run refuses at start.
-- **Names are not always masked.** The input scan masks holders' names only from a ReBIT
-  statement's `Profile/Holders`. A holder name elsewhere (another document format, or
-  the same name inside a narration) reaches the agent, and the phone if the agent
-  repeats it. Seen in the laptop pass on 2026-12-09: a `holder` field and a name in a UPI
-  narration came through, while the PAN, mobile, account, IFSC and UPI id were masked.
-- The output scan masks by pattern only, so it cannot catch those names either.
-- **No email category** in either scan: an email address in a statement is not masked.
+- **PII stripping.** Sahamati's position (2026-12-15): PII is stripped in the AA's response,
+  and Airlock's PII stripper is implemented. This guide has not verified either. How the
+  AA's response is stripped, and by whom, is not specified here and has to be agreed with
+  Saafe's AA team, because it must fit ReBIT's rule that the AA does not read the
+  financial information. Before relying on the Airlock stripper, rerun the cases the
+  laptop pass of 2026-12-09 failed: a holder's name outside a ReBIT `Profile/Holders`
+  (a `holder` field, another document format), a name inside a UPI narration, and an email
+  address. In that pass PAN, mobile, account number, IFSC and UPI id were masked and
+  those three were not.
 - The approved list is signed on every request, with no stored copy as the key list has.
 
 ## 6. Wire formats
@@ -341,10 +343,10 @@ input is `enc` followed by `ct`. `airlock open` opens it with the same key and i
 
 Categories: INCOME, RENT, EMI_LOAN, FOOD, UTILITY, TRANSFER_INTERNAL, SHOPPING, HEALTH,
 TRAVEL, ENTERTAINMENT, FEES_CHARGES, OTHER. Identifiers in narrations arrive masked
-(`X` per character) for what the scan recognises: PAN, mobile, account number, IFSC
-and UPI id. Holders' names outside a ReBIT Profile, names in narrations and email
-addresses are not masked yet (section 5), so treat narrations as personal data. The
-reference renders this shape; anything else is shown raw.
+(`X` per character): PAN, mobile, account number, IFSC and UPI id were masked in the
+2026-12-09 pass. Names and email addresses are covered by the stripping described in
+section 5, which is not yet verified, so until it is, treat narrations as personal data.
+The reference renders this shape; anything else is shown raw.
 
 **Access record**: `{ runId, at, ukiDigest, agentManifestDigest, consentId, receipts: [ { type, at } ] }`,
 built by the backend from the chain; `consentId` from `binding.verified`. The receipts
@@ -398,7 +400,7 @@ Steps:
 | Item | Status |
 |---|---|
 | Saafe's binding: format, signing key, customer approval step, lifetime, how Saafe verifies the evidence before binding | Airlock's stand-in in sections 4.2 and 6 until Saafe specifies its own |
-| PII masking: holders' names outside a ReBIT Profile, names in narrations, email addresses | Not masked today (section 5) |
+| PII stripping: in the AA's response, and by Airlock's stripper (holders' names outside a ReBIT Profile, names in narrations, email addresses) | Stated as in place by Sahamati on 2026-12-15; not verified here. The AA-response mechanism is unspecified (section 5). Recheck the 2026-12-09 cases |
 | Saafe's customer-side API and how a bound device proves possession | Stand-in: ReBIT shapes, `Authorization: Binding`, DPoP |
 | The KeyMaterial curve the AA and FIPs accept | Airlock sends `X25519` (PEM SPKI) and refuses `Curve25519`. The AA and FIPs must accept it before a real fetch |
 | What the consent artefact's data consumer holds for self-use | To settle with the AA; Airlock does not check it yet |
