@@ -7,7 +7,7 @@ to the Saafe app: the integration guide and a working reference client.
 
 | Path | What it is |
 |---|---|
-| `docs/saafe-pfm-app-integration.md` | The integration guide. Start here: the 14-step flow, what Saafe's app, backend and AA server supply, the Airlock calls behind the session API, wire formats, the Kotlin port, and section 9, the work packages that finish the integration. |
+| `docs/saafe-pfm-app-integration.md` | The integration guide (the same text is in a Google Doc: https://docs.google.com/document/d/1hE7Ud0U5EgTN5ekL2vANnIZ98iimwQmP_79d-uZLQ4Q/edit, access set by its owner).  Start here: the 14-step flow, what Saafe's app, backend and AA server supply, the Airlock calls behind the session API, wire formats, the Kotlin port, and section 9, the work packages that finish the integration. |
 | `spec/session-api.openapi.yaml` | The API Saafe's backend exposes to the app (four routes), with the Airlock calls behind each in the guide. |
 | `kotlin/SelfUse.kt` | A Kotlin skeleton of the app side: models, the three interfaces, the flow, and the order of checks. Not compiled by Sahamati. |
 | `reference-client/vectors/` | Conformance vectors: bundle nonce, a verified session, seven refusals by name, the approved list, the binding, the reply envelope, and the PoC hardware bypass. A port is conformant when it reaches each `expect` from its `input`. All keys are throwaway and all values synthetic. |
