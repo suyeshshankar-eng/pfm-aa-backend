@@ -7,20 +7,30 @@ to the Saafe app: the integration guide and a working reference client.
 
 | Path | What it is |
 |---|---|
-| `docs/saafe-pfm-app-integration.md` | The integration guide. Start here: the 14-step flow, what Saafe's app, backend and AA server supply, the Airlock calls behind the session API, wire formats, the Kotlin port, and what is not verified. |
-| `reference-client/` | The reference client (TypeScript, Tauri 2 Android shell). The attested self-use flow is in `src/selfuse/`; its in-process mock enclave and AA are in `src/mock/attestedEnclave.ts`; its acceptance tests are `tests/attested.test.ts`; Airlock's bundle fixture is `tests/fixtures/bundle-self-use.json`. The TypeScript is the executable specification; Saafe builds in Kotlin. |
+| `docs/saafe-pfm-app-integration.md` | The integration guide. Start here: the 14-step flow, what Saafe's app, backend and AA server supply, the Airlock calls behind the session API, wire formats, the Kotlin port, and section 9, the work packages that finish the integration. |
+| `spec/session-api.openapi.yaml` | The API Saafe's backend exposes to the app (four routes), with the Airlock calls behind each in the guide. |
+| `kotlin/SelfUse.kt` | A Kotlin skeleton of the app side: models, the three interfaces, the flow, and the order of checks. Not compiled by Sahamati. |
+| `reference-client/vectors/` | Conformance vectors: bundle nonce, a verified session, seven refusals by name, the approved list, the binding, the reply envelope. A port is conformant when it reaches each `expect` from its `input`. All keys are throwaway and all values synthetic. |
+| `reference-client/` | The reference client (TypeScript, Tauri 2 Android shell): the attested self-use flow in `src/selfuse/`, its in-process mock enclave and AA in `src/mock/attestedEnclave.ts`, acceptance tests in `tests/`. The TypeScript is the executable specification; Saafe builds in Kotlin. |
 
 ## Run the reference
 
 ```sh
 cd reference-client
 bun install
-bun test          # in-process, no network
+bun test          # 110 tests, in-process, no network (includes replaying vectors/)
+bun scripts/make-vectors.ts   # regenerates vectors/ if you change the reference
 bun run dev       # browser tab; opens in "Attested enclave (self-use, Airlock confidential VM)"
 ```
 
 The app opens on the in-app mock enclave and AA, so a full 14-step run works with no
 network: verify the evidence, confirm, bind, open the sealed result.
+
+## How to finish the integration
+
+Work through section 9 of the guide: A the app, B the backend, C the AA server, D the device
+evidence verifier, E an end-to-end sandbox run. Each package says what it needs and when it is done.
+Start with A: port `kotlin/SelfUse.kt` and pass the vectors.
 
 ## What Saafe supplies
 

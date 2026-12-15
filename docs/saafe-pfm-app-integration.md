@@ -356,7 +356,7 @@ What to port, by reference file (all under `reference-client/`).
 | `src/selfuse/http.ts` | The session API client | OkHttp or Ktor |
 
 Then the acceptance tests in `tests/attested.test.ts` translated one to one, driven by
-conformance vectors: Airlock's `bundle-self-use.json` (canonical form and nonce; in the
+conformance vectors (the kit's `reference-client/vectors/`; section 9): Airlock's `bundle-self-use.json` (canonical form and nonce; in the
 reference as `reference-client/tests/fixtures/bundle-self-use.json`, with the test that reproduces it), an
 evidence sample and the roots it verifies under, an approved list and its signer, a
 binding and the key that signed it, a session reply key pair (synthetic), and an
@@ -395,6 +395,47 @@ Steps:
 
 Synthetic data only, in every environment, until the regulatory position changes.
 The reference app refuses records not marked synthetic.
+
+## 9. Completing the integration: work packages
+
+The kit gives Saafe the guide, a runnable reference, a session API spec
+(`spec/session-api.openapi.yaml`), a Kotlin skeleton (`kotlin/SelfUse.kt`) and conformance
+vectors (`reference-client/vectors/`). Four work packages finish it. Each lists what it
+needs from others and how to know it is done.
+
+**A. The app (Saafe mobile).** Needs: nothing outside Saafe to start.
+1. Port the protocol files (section 7) into the skeleton and make `kotlin/SelfUse.kt` build.
+2. Pass the vectors: `01` nonce, `02` verified session, `03` seven refusals by name, `04`
+   approved list, `05` binding, `06` reply envelope. The hardware step in `02` and `03` is
+   the mock's JWS; a real verifier replaces only that step (package D).
+3. Implement `SelfUseAa` on Saafe's self-use consent code (purpose 102, DataLife at most 7 days).
+4. Build the confirmation screen with every field of the verified summary (section 3.2).
+5. Store the sealed result, the verification record, the consent id and the access record; delete them 7 days after the fetch.
+Done when: all six vectors pass in the app's test suite, and the reference's
+`tests/attested.test.ts` cases each have a Kotlin equivalent that passes.
+
+**B. The backend (Saafe).** Needs from Octic: the Airlock client credential and the organisation's `self_use` run mode (guide 4.1); the workload id and agent version for the PFM agent.
+1. Implement the four routes in `spec/session-api.openapi.yaml` over the Airlock calls in section 4.1.
+2. Relay `bundle` and `attestation` unchanged; return the sealed output unopened; pass Airlock refusals on by name.
+3. Never treat Airlock's `verdict` as the device's verification.
+Done when, against the sandbox: `POST /sessions` returns the `bundle` and `attestation` byte for byte as Airlock's `GET /v1/runs/<id>/evidence` gave them; hand-in is accepted and `/output` returns the sealed envelope unchanged; each refusal in section 4.1 surfaces by name. The reference client pointed at your backend ("AA backend session API URL") reaches the confirmation step only once a device verifier exists (package D); before that it stops at `evidence`, which is correct.
+
+**C. The AA server (Saafe).** Needs from Octic: the agent manifest fields `selfUseBindingKey` and `consentSigner` set to Saafe's public keys; Airlock's stand-in (`POST /sandbox/bindings`) as the behavioural reference.
+1. Issue the binding (section 4.2 and 6): verify the attestation against the bundle's nonce, take the device key and run from the bundle, sign ES256 with typ `airlock-binding+jwt`, at most 300 seconds.
+2. Serve the bound device: consent and FI requests carrying `Authorization: Binding` and a DPoP proof; sign responses as today.
+3. Accept the enclave's `X25519` KeyMaterial curve (section 8).
+Done when: `reference-client/vectors/05-binding.json` accepts what your AA issues (check the claims and header against it), and an enclave run in the sandbox reaches `fi.received`.
+
+**D. The device evidence verifier.** Needs from Octic: its Go verifier (`attest/confidentialvm_verify.go`) built for Android with gomobile, or the specification to port; the trust roots and node images Airlock publishes.
+1. Implement `EvidenceVerifier` (section 3.4): vTPM quote to the cloud root, TDX quote to Intel's root, event log replayed to the measurements, nonce from the quote.
+2. Fetch the approved list per session and keep the production debug rule.
+Done when: a real sandbox attestation verifies on a device and yields the measurements the approved list names, and a tampered one is refused as `evidence` or `nonce-mismatch`. Until then the app refuses every real enclave by name, which is the correct behaviour.
+
+**E. End to end, sandbox.** Needs A to D, the organisation's sandbox VM, a sandbox consent and synthetic data.
+Run the 14 steps once with the app on a device or emulator; keep the chain export (`GET /v1/runs/<id>/chain`) and check the receipts against section 6 (`enclave.attested` to `data.deleted`, `output.released` with `destination` = `device`).
+Done when: the app shows the insights, the access record lists the receipts, and the chain verifies with `airlock verify-note`.
+
+**Send to Sahamati when A passes:** the vector results; and from E the chain export, so the receipts and the nonce can be compared.
 
 ## References
 

@@ -1,0 +1,38 @@
+{
+  "about": "Canonicalise the bundle per RFC 8785 (JCS) and take lowercase hex SHA-256: must equal `nonce`. Airlock's contract/fixtures/exchange/bundle-self-use.json.",
+  "input": {
+    "bundle": {
+      "airlock.bundle": "airlock.attestation.v1",
+      "device_key_jkt": "bDKa3_LnHFtn90UadhOBjKIeQtSCvDi8nJ689wdVO-o",
+      "enc_key": {
+        "crv": "X25519",
+        "kty": "OKP",
+        "x": "SeSHTiX-OJ7Tyfov0J0HeQfsxYCchhniEnEotqcsfHo"
+      },
+      "environment": "production",
+      "fi_dh_key": {
+        "crv": "X25519",
+        "kty": "OKP",
+        "x": "ZLEBsdC-WocEvQePmJUAH8A-jp-VIvGI3RKNmEbUhGY"
+      },
+      "fi_key_expiry": "2030-01-02T03:04:05Z",
+      "fi_key_nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk=",
+      "manifest_digest": "sha256:abababababababababababababababababababababababababababababababab",
+      "reply_key": {
+        "crv": "X25519",
+        "kty": "OKP",
+        "x": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"
+      },
+      "run_id": "0123456789abcdef0123456789abcdef",
+      "sig_key": {
+        "crv": "Ed25519",
+        "kty": "OKP",
+        "x": "5_FioQvsVZr-oZXk3OhLaVaNXSywlj60RsBoXisX8vA"
+      }
+    }
+  },
+  "expect": {
+    "canonical": "{\"airlock.bundle\":\"airlock.attestation.v1\",\"device_key_jkt\":\"bDKa3_LnHFtn90UadhOBjKIeQtSCvDi8nJ689wdVO-o\",\"enc_key\":{\"crv\":\"X25519\",\"kty\":\"OKP\",\"x\":\"SeSHTiX-OJ7Tyfov0J0HeQfsxYCchhniEnEotqcsfHo\"},\"environment\":\"production\",\"fi_dh_key\":{\"crv\":\"X25519\",\"kty\":\"OKP\",\"x\":\"ZLEBsdC-WocEvQePmJUAH8A-jp-VIvGI3RKNmEbUhGY\"},\"fi_key_expiry\":\"2030-01-02T03:04:05Z\",\"fi_key_nonce\":\"CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk=\",\"manifest_digest\":\"sha256:abababababababababababababababababababababababababababababababab\",\"reply_key\":{\"crv\":\"X25519\",\"kty\":\"OKP\",\"x\":\"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc\"},\"run_id\":\"0123456789abcdef0123456789abcdef\",\"sig_key\":{\"crv\":\"Ed25519\",\"kty\":\"OKP\",\"x\":\"5_FioQvsVZr-oZXk3OhLaVaNXSywlj60RsBoXisX8vA\"}}",
+    "nonce": "739b32aa2e7362479d8df94cdfcc6f26ee05de50dbd3dbd0975ee7f69144ac33"
+  }
+}

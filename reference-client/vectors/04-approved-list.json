@@ -1,0 +1,37 @@
+{
+  "about": "Compact JWS, ES256, header typ `airlock-approved+jwt`, verified under the key-list signer. Match the measured (UKI digest, agent digest) pair; node_image is for display.",
+  "input": {
+    "listSigner": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "3eUg3nY5GPG2QpuIY_-9O8c-EhltVvaRF7ULZVJGbE8",
+      "y": "UkgYAlOGBiqYQgjblRWLyzmMLK6BfQqI3E2OMI-W1IM"
+    },
+    "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6Im1vY2stbGlzdCIsInR5cCI6ImFpcmxvY2stYXBwcm92ZWQrand0In0.eyJzY2hlbWEiOiJhaXJsb2NrLmFwcHJvdmVkLnYxIiwiaXNzdWVkX2F0IjoiMjAyNi0wOS0yMlQxMDowMDowMC4wMDBaIiwicGFpcnMiOlt7Im5vZGVfaW1hZ2UiOiJhaXJsb2NrLW5vZGUtbW9jay0xLTAtMCIsInVraV9kaWdlc3QiOiJzaGEyNTY6YTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMSIsImFnZW50X21hbmlmZXN0X2RpZ2VzdCI6InNoYTI1NjowYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjIn1dfQ.Cjexa1VJNqKO9GHcjZEEThBoDPIFiLvXGAvlpSuV1SDAgBK5uxq3ZhQdrvx7UCk8J3YZRyYukOovWTyCVG93dA"
+  },
+  "expect": {
+    "schema": "airlock.approved.v1",
+    "pairs": [
+      {
+        "node_image": "airlock-node-mock-1-0-0",
+        "uki_digest": "sha256:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "agent_manifest_digest": "sha256:0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c"
+      }
+    ]
+  },
+  "negative": {
+    "name": "list signed by a different key",
+    "input": {
+      "listSigner": {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "R8SE7idmE6QQIMloVw7-_E4H_tldbURWUpjqD_pcawA",
+        "y": "ePn4NP_bD326AODd0c5E60Uv8SxuDPfuItKo0QY_zvU"
+      },
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6Im1vY2stbGlzdCIsInR5cCI6ImFpcmxvY2stYXBwcm92ZWQrand0In0.eyJzY2hlbWEiOiJhaXJsb2NrLmFwcHJvdmVkLnYxIiwiaXNzdWVkX2F0IjoiMjAyNi0wOS0yMlQxMDowMDowMC4wMDBaIiwicGFpcnMiOlt7Im5vZGVfaW1hZ2UiOiJhaXJsb2NrLW5vZGUtbW9jay0xLTAtMCIsInVraV9kaWdlc3QiOiJzaGEyNTY6YTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMSIsImFnZW50X21hbmlmZXN0X2RpZ2VzdCI6InNoYTI1NjowYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjIn1dfQ.Cjexa1VJNqKO9GHcjZEEThBoDPIFiLvXGAvlpSuV1SDAgBK5uxq3ZhQdrvx7UCk8J3YZRyYukOovWTyCVG93dA"
+    },
+    "expect": {
+      "failure": "list-signature"
+    }
+  }
+}

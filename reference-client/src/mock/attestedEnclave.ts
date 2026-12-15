@@ -114,7 +114,7 @@ export const mockVerifier: EvidenceVerifier = {
 };
 
 /** Airlock's selfuse.VerifyBinding, for the mock enclave. Returns the reason it refuses, or the claims. */
-async function checkBinding(raw: string, aaKey: P256PublicJwk, wantJkt: string, wantRunId: string, nowMs: number): Promise<{ reason: string } | { claims: BindingClaims }> {
+export async function checkBinding(raw: string, aaKey: P256PublicJwk, wantJkt: string, wantRunId: string, nowMs: number): Promise<{ reason: string } | { claims: BindingClaims }> {
   let claims: BindingClaims;
   try {
     const { payload, protectedHeader } = await compactVerify(raw, await importJWK(aaKey as JWK, "ES256"), { algorithms: ["ES256"] });

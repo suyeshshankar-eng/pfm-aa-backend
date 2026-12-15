@@ -1,0 +1,76 @@
+{
+  "about": "A session that must verify. The hardware evidence here is the MOCK's (an ES256 JWS over the measurements by `hardwareRoot`); a real verifier replaces only step `hardware`. `now` is the clock the checks use.",
+  "input": {
+    "now": "2026-09-22T10:00:00.000Z",
+    "deviceReplyKey": {
+      "kty": "OKP",
+      "crv": "X25519",
+      "x": "ULD2FoX66xWvRUmXJmSMGWHqk__sGTAbtdZzK4B-zic"
+    },
+    "bundle": {
+      "airlock.bundle": "airlock.attestation.v1",
+      "run_id": "cf078afec4394ecef73ede60352442b9",
+      "manifest_digest": "sha256:0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c",
+      "environment": "sandbox",
+      "enc_key": {
+        "kty": "OKP",
+        "crv": "X25519",
+        "x": "G07XEHYeUhLaOv8k8Gi-o3ZjBQxiVz912giJ1rIKX4g"
+      },
+      "sig_key": {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "4ZDbZ_Xthp1eJzZ_yNuMatvMwy9dqSllGL_-VHkKQ_k"
+      },
+      "fi_dh_key": {
+        "kty": "OKP",
+        "crv": "X25519",
+        "x": "GGa45g2G1ezgdqHAp4EkknfWPAqDle0pFnEXQgjjyj8"
+      },
+      "fi_key_nonce": "5wSQOQlXCVSmU9V2gfk12Bo+AhUJ+zPDSEgL10Z5C7g=",
+      "fi_key_expiry": "2026-09-22T10:30:00Z",
+      "device_key_jkt": "PHlEpyMThxec11tjFLNmYoH-TcpslQR44xAKPI5wAA0",
+      "reply_key": {
+        "kty": "OKP",
+        "crv": "X25519",
+        "x": "ULD2FoX66xWvRUmXJmSMGWHqk__sGTAbtdZzK4B-zic"
+      }
+    },
+    "attestation": {
+      "mode": "mock",
+      "token": "eyJhbGciOiJFUzI1NiJ9.eyJub25jZSI6IjhmZjNiZDMzNGFhZjljNmUxODYyM2Y0YzFmZWQwZjk0ZGM1YzIwYzkxNjZjMTU5MTliM2ViZjdiYjYxM2Y0MzIiLCJ1a2lEaWdlc3QiOiJzaGEyNTY6YTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMSIsImFnZW50TWFuaWZlc3REaWdlc3QiOiJzaGEyNTY6MGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYyIsImRlYnVnIjpmYWxzZSwicGxhdGZvcm0iOiJtb2NrIFREWCAobm90IGhhcmR3YXJlKSJ9.vrMWHr1pzvUCcj9UuY3cfOjLprDms4cy-0nVaM6IKGFM-FUsctDpRR_yFadBgTEbKel8aWd5-uzO7NwGFqo91w"
+    },
+    "trust": {
+      "listSigner": {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "3eUg3nY5GPG2QpuIY_-9O8c-EhltVvaRF7ULZVJGbE8",
+        "y": "UkgYAlOGBiqYQgjblRWLyzmMLK6BfQqI3E2OMI-W1IM"
+      },
+      "hardwareRoot": {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "9NOhfRe9sTMIqWSPAY1seZkuob2xGQHwB2YMkiIVWg4",
+        "y": "kw9x8U1BUaIjDN-r6NKLrwNT5bBpACLoYsH7mnm58Fo"
+      },
+      "approvedList": "eyJhbGciOiJFUzI1NiIsImtpZCI6Im1vY2stbGlzdCIsInR5cCI6ImFpcmxvY2stYXBwcm92ZWQrand0In0.eyJzY2hlbWEiOiJhaXJsb2NrLmFwcHJvdmVkLnYxIiwiaXNzdWVkX2F0IjoiMjAyNi0wOS0yMlQxMDowMDowMC4wMDBaIiwicGFpcnMiOlt7Im5vZGVfaW1hZ2UiOiJhaXJsb2NrLW5vZGUtbW9jay0xLTAtMCIsInVraV9kaWdlc3QiOiJzaGEyNTY6YTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMSIsImFnZW50X21hbmlmZXN0X2RpZ2VzdCI6InNoYTI1NjowYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjMGMwYzBjIn1dfQ.Cjexa1VJNqKO9GHcjZEEThBoDPIFiLvXGAvlpSuV1SDAgBK5uxq3ZhQdrvx7UCk8J3YZRyYukOovWTyCVG93dA"
+    },
+    "policy": {
+      "requireNonDebug": true
+    }
+  },
+  "expect": {
+    "verified": true,
+    "nonce": "8ff3bd334aaf9c6e18623f4c1fed0f94dc5c20c9166c15919b3ebf7bb613f432",
+    "summary": {
+      "runId": "cf078afec4394ecef73ede60352442b9",
+      "environment": "sandbox",
+      "ukiDigest": "sha256:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "nodeImage": "airlock-node-mock-1-0-0",
+      "agentManifestDigest": "sha256:0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c",
+      "deviceKeyJkt": "PHlEpyMThxec11tjFLNmYoH-TcpslQR44xAKPI5wAA0",
+      "fetchKeyExpiresAt": "2026-09-22T10:30:00.000Z",
+      "debug": false
+    }
+  }
+}

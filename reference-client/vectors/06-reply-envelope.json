@@ -1,0 +1,31 @@
+{
+  "about": "Open with the device's X25519 private key (raw 32 bytes, base64url) and info = `airlock.reply.v1|<run_id>|<manifest_digest>`. HPKE input is enc || ct (both base64url). The key below is a throwaway generated for this vector.",
+  "suite": "HPKE-base/X25519-HKDF-SHA256/HKDF-SHA256/ChaCha20Poly1305",
+  "input": {
+    "devicePrivateKeyRaw": "yRmOfkdowY_YDOPMiS1QRn_jISk2S543Pf6V18VeEbk",
+    "devicePublicKeyRaw": "ULD2FoX66xWvRUmXJmSMGWHqk__sGTAbtdZzK4B-zic",
+    "runId": "cf078afec4394ecef73ede60352442b9",
+    "manifestDigest": "sha256:0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c",
+    "info": "airlock.reply.v1|cf078afec4394ecef73ede60352442b9|sha256:0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c",
+    "envelope": {
+      "suite": "HPKE-base/X25519-HKDF-SHA256/HKDF-SHA256/ChaCha20Poly1305",
+      "enc": "umFEefRfUYOQgY9gw-pYBYBmHzPhuQledQREz4uMySE",
+      "ct": "c4yYU7fuX9t2OOpqwZeauEUNz_9Ax6nm4LzjuLLblp0lAVrcdCkTpz4s1AoNrDLJqXY3OnrDJqoDeh2S7t0jcEqb1UyVey2BtNxSmOmC_DELYjGkL_nov_w7gomLu4ETH-to40xam5aRxf0sk2WSIb-N2PyvC0xOtuYTOtbVnQYOWIZKulpDoBDkw24WJHmJwNHk6HGFH7Bs76NaK446zBPNZAifmw0qxANdqJN-a6thTPx93DHq5a_qu01UjUcwZPjCIjBTxbklCczajGrwLnv1rU28EWFQriFHRP_LEThoP9KkqgNGMY3b0txlmCuK-MWLMwKKmNhxjj91"
+    }
+  },
+  "expect": {
+    "plaintext": "{\"transactions\":[{\"date\":\"2026-09-01\",\"amount\":-450.5,\"narration\":\"SYNTHETIC UPI XXXXXXXX\",\"category\":\"FOOD\"}],\"summary\":{\"total_income\":0,\"total_spend\":450.5,\"net_cashflow\":-450.5,\"top_categories\":[{\"category\":\"FOOD\",\"amount\":450.5}]}}"
+  },
+  "negatives": [
+    {
+      "name": "info names another run",
+      "info": "airlock.reply.v1|ffffffffffffffffffffffffffffffff|sha256:0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c",
+      "expect": "refused: the envelope must not open"
+    },
+    {
+      "name": "info names another agent digest",
+      "info": "airlock.reply.v1|cf078afec4394ecef73ede60352442b9|sha256:abababababababababababababababababababababababababababababababab",
+      "expect": "refused: the envelope must not open"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+openapi: 3.0.3
+info:
+  title: Saafe backend session API for attested self-use PFM
+  description: >
+    The API Saafe's backend exposes to Saafe's app. Behind it the backend is the Airlock "system"
+    (guide section 4.1). The backend relays `bundle` and `attestation` UNCHANGED and cannot open the
+    output. All calls are outbound from the phone. Synthetic data only until the regulatory position changes.
+  version: "1"
+servers:
+  - url: https://{host}
+    variables: { host: { default: backend.example.invalid } }
+security: [ { bearer: [] } ]   # Saafe's own customer session; not specified here
+paths:
+  /v1/selfuse/sessions:
+    post:
+      summary: Open a self-use session (steps 2 to 4)
+      description: >
+        Starts an Airlock run in mode `self_use` with the device's reply key
+        (POST /v1/workloads/{id}/runs, no consent id), waits until the run is attested
+        (GET /v1/runs/{id}/evidence), and returns the bundle and attestation as Airlock gave them.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [replyKey], properties: { replyKey: { $ref: "#/components/schemas/OkpJwk" } } } } }
+      responses:
+        "200":
+          description: The session offer
+          content: { application/json: { schema: { $ref: "#/components/schemas/SessionOffer" } } }
+        "400": { $ref: "#/components/responses/Refused" }
+        "409": { $ref: "#/components/responses/Refused" }
+        "503": { $ref: "#/components/responses/Refused" }
+  /v1/selfuse/sessions/{id}/binding:
+    post:
+      summary: Hand in the consent id and the binding (step 9)
+      description: >
+        PUT /v1/runs/{run}/self-use {consentId, binding} (204), then PUT /v1/runs/{run}/request
+        with the signed request. One hand-in per session.
+      parameters: [ { $ref: "#/components/parameters/Id" } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [consentId, binding], properties: { consentId: { type: string }, binding: { type: string, description: "compact JWS from the AA" } } } } }
+      responses:
+        "202": { description: Accepted; poll /output }
+        "409": { $ref: "#/components/responses/Refused" }
+  /v1/selfuse/sessions/{id}/output:
+    get:
+      summary: The sealed reply (steps 13 and 14)
+      description: GET /v1/runs/{run}/output when the run ends, returned as is. 202 while the run is still going.
+      parameters: [ { $ref: "#/components/parameters/Id" } ]
+      responses:
+        "200": { description: The envelope sealed to the device, content: { application/json: { schema: { $ref: "#/components/schemas/Envelope" } } } }
+        "202": { description: Still running }
+        "409": { $ref: "#/components/responses/Refused" }
+  /v1/selfuse/sessions/{id}/record:
+    get:
+      summary: The access record
+      description: Built from GET /v1/runs/{run}/chain. No financial information. consentId comes from the binding.verified receipt.
+      parameters: [ { $ref: "#/components/parameters/Id" } ]
+      responses:
+        "200": { description: The record, content: { application/json: { schema: { $ref: "#/components/schemas/AccessRecord" } } } }
+components:
+  securitySchemes: { bearer: { type: http, scheme: bearer } }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string } }
+  responses:
+    Refused:
+      description: >
+        A refusal. `errorType` passes Airlock's name through (RUN_MODE_REQUEST_MISMATCH with its reason,
+        SELF_USE_HAND_IN_EXISTS, RUN_NOT_OPEN, ORG_VM_RECOVERING, binding.refused, and so on); the app shows it by name.
+      content: { application/json: { schema: { type: object, required: [errorType], properties: { errorType: { type: string }, reason: { type: string } } } } }
+  schemas:
+    OkpJwk:
+      type: object
+      required: [kty, crv, x]
+      properties: { kty: { type: string, enum: [OKP] }, crv: { type: string }, x: { type: string, description: base64url, 32 bytes } }
+    Attestation:
+      type: object
+      required: [mode, token]
+      properties: { mode: { type: string }, token: { type: string } }
+    SessionOffer:
+      type: object
+      required: [sessionId, bundle, attestation]
+      properties:
+        sessionId: { type: string }
+        bundle: { type: object, description: "Airlock airlock.attestation.v1 self-use bundle, byte for byte. See vectors/01 and the guide section 6" }
+        attestation: { $ref: "#/components/schemas/Attestation" }
+    Envelope:
+      type: object
+      required: [suite, enc, ct]
+      properties: { suite: { type: string, enum: ["HPKE-base/X25519-HKDF-SHA256/HKDF-SHA256/ChaCha20Poly1305"] }, enc: { type: string }, ct: { type: string } }
+    AccessRecord:
+      type: object
+      required: [runId, at, ukiDigest, agentManifestDigest, consentId, receipts]
+      properties:
+        runId: { type: string }
+        at: { type: string }
+        ukiDigest: { type: string }
+        agentManifestDigest: { type: string }
+        consentId: { type: string }
+        receipts: { type: array, items: { type: object, required: [type], properties: { type: { type: string }, at: { type: string } } } }
