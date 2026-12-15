@@ -64,15 +64,18 @@ async function main() {
   attestedTrustIn.value = cfg.attestedTrust;
   const attestedDebugIn = el("input", { type: "checkbox" });
   attestedDebugIn.checked = cfg.attestedAllowDebug;
+  const attestedSkipIn = el("input", { type: "checkbox" });
+  attestedSkipIn.checked = cfg.attestedSkipHardware;
   const attestedBox = el("div", {},
-    el("div", { class: "banner" }, "Design only, not permitted today: ReBIT §5.3 requires on-device keys and decryption. This mode follows Sahamati's draft proposal. Nothing is requested from the AA before you confirm what was verified. Over HTTPS, hardware evidence cannot be verified in this build (no TDX/vTPM verifier), so the mock is the only path that completes."),
+    el("div", { class: "banner" }, "Design only, not permitted today: ReBIT §5.3 requires on-device keys and decryption. This mode follows Sahamati's draft proposal. Nothing is requested from the AA before you confirm what was verified. Over HTTPS, hardware evidence cannot be verified in this build (no TDX/vTPM verifier), so the mock is the only path that completes unless you tick the PoC bypass below (sandbox only)."),
     el("label", {}, "AA backend session API URL", attestedUrlIn),
     el("label", {}, "Trust material (key-list signer and the signed approved list)", attestedTrustIn),
-    el("label", {}, el("span", {}, attestedDebugIn, " Accept a debug TD (sandbox only; a production app must not)")));
+    el("label", {}, el("span", {}, attestedDebugIn, " Accept a debug TD (sandbox only; a production app must not)")),
+    el("label", {}, el("span", {}, attestedSkipIn, " PoC: skip the hardware evidence check (sandbox bundles only; a later build adds the verifier)")));
 
-  const readConfig = (): Config => ({ mode: mode.value as Config["mode"], env: env.value as Env, partner: partner.value.trim(), relayUrl: relayIn.value.trim(), attestedUrl: attestedUrlIn.value.trim(), attestedTrust: attestedTrustIn.value.trim(), attestedAllowDebug: attestedDebugIn.checked });
+  const readConfig = (): Config => ({ mode: mode.value as Config["mode"], env: env.value as Env, partner: partner.value.trim(), relayUrl: relayIn.value.trim(), attestedUrl: attestedUrlIn.value.trim(), attestedTrust: attestedTrustIn.value.trim(), attestedAllowDebug: attestedDebugIn.checked, attestedSkipHardware: attestedSkipIn.checked });
   const onConfig = () => ctl.setConfig(readConfig());
-  for (const i of [mode, env, partner, relayIn, attestedUrlIn, attestedTrustIn, attestedDebugIn]) i.addEventListener("change", onConfig);
+  for (const i of [mode, env, partner, relayIn, attestedUrlIn, attestedTrustIn, attestedDebugIn, attestedSkipIn]) i.addEventListener("change", onConfig);
   tokenIn.addEventListener("input", () => { s.token = tokenIn.value; });
   bundleIn.addEventListener("input", () => { s.bundleText = bundleIn.value; });
   accessIn.addEventListener("input", () => { s.accessKey = accessIn.value; });
@@ -183,16 +186,20 @@ async function main() {
 
 /** Rows the customer sees about the enclave. Same fields on the confirm card and the result card (condition d, i). */
 function verifiedRows(v: VerifiedAttestation): HTMLElement {
-  return el("div", { class: "kv" },
+  const unverified = v.hardwareVerified === false;
+  const rows = el("div", { class: "kv" },
     el("span", {}, "Run"), el("span", {}, v.runId),
     el("span", {}, "Node image"), el("span", {}, `${v.nodeImage} · UKI ${v.ukiDigest}`),
     el("span", {}, "Environment"), el("span", {}, v.environment),
-    el("span", {}, "Agent"), el("span", {}, `${v.agentManifestDigest} (on the signed approved list)`),
+    el("span", {}, "Agent"), el("span", {}, unverified ? `${v.agentManifestDigest} (as the bundle states; not checked)` : `${v.agentManifestDigest} (on the signed approved list)`),
     el("span", {}, "Platform"), el("span", {}, v.platform ?? "not stated"),
     el("span", {}, "Debug"), el("span", {}, v.debug ? "ENABLED (not a production enclave)" : "disabled"),
     el("span", {}, "Device key to authorise"), el("span", {}, `${v.deviceKeyJkt.slice(0, 16)}… · for this run only, until ${new Date(v.fetchKeyExpiresAt).toLocaleTimeString()}`),
     el("span", {}, "Reply key"), el("span", {}, "this device's, in the evidence"),
-    el("span", {}, "Checked by"), el("span", {}, v.verifier));
+    el("span", {}, "Checked by"), el("span", {}, unverified ? "NOT VERIFIED: PoC bypass, hardware evidence not checked" : v.verifier));
+  if (!unverified) return rows;
+  const box = el("div", {}, el("div", { class: "banner" }, "PoC bypass: the enclave's hardware evidence was NOT checked on this device. Nothing here proves a genuine, attested enclave ran. Sandbox and synthetic data only."), rows);
+  return box;
 }
 
 /**

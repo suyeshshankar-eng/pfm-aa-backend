@@ -70,6 +70,13 @@ export interface AttestationPolicy {
   verifier: EvidenceVerifier;
   /** Production: true. A debug TD is refused. */
   requireNonDebug: boolean;
+  /**
+   * "verify" (default): every check below. "skip-poc": PoC ONLY. The hardware evidence, and everything that
+   * depends on it (nonce, debug state, measured agent, approved image pair), is NOT checked; the bundle,
+   * reply key and expiry still are, and only a sandbox bundle is accepted. The device-side TDX/vTPM verifier
+   * replaces this in a later build; see the integration guide, package D.
+   */
+  hardwareCheck?: "verify" | "skip-poc";
   now?: () => number;
 }
 
@@ -98,6 +105,8 @@ export interface VerifiedAttestation {
   /** When the enclave's fetch key expires, ISO: the binding and the fetch must happen before. */
   fetchKeyExpiresAt: string;
   verifier: string;
+  /** false when the PoC bypass was used: the hardware evidence was NOT checked. Treat absent as true (older records were verified). */
+  hardwareVerified?: boolean;
   /** The evidence nonce the device recomputed and matched. */
   nonce: string;
 }
@@ -126,6 +135,15 @@ export async function verifyAttestation(attestation: unknown, bundle: unknown, r
   const exp = Date.parse(bundle.fi_key_expiry);
   if (!(exp > now)) throw new AttestationError("fetch-key-expired");
 
+  if (policy.hardwareCheck === "skip-poc") {
+    // PoC bypass: sandbox only, and loudly labelled. Nothing below this line depends on the bundle being genuine.
+    if (bundle.environment !== "sandbox") throw new AttestationError("evidence", "the PoC bypass accepts a sandbox bundle only");
+    return {
+      runId: bundle.run_id, environment: bundle.environment, ukiDigest: "not verified", nodeImage: "not verified", agentManifestDigest: bundle.manifest_digest,
+      platform: "NOT VERIFIED (PoC bypass)", debug: false, deviceKeyJkt: bundle.device_key_jkt, fetchKeyExpiresAt: new Date(exp).toISOString(),
+      verifier: "none: hardware evidence not checked (PoC bypass)", hardwareVerified: false, nonce: await bundleNonce(bundle),
+    };
+  }
   let m: Measurements;
   try {
     m = await policy.verifier.verify(attestation, policy.roots);
@@ -144,6 +162,12 @@ export async function verifyAttestation(attestation: unknown, bundle: unknown, r
     platform: m.platform ?? null, debug: m.debug, deviceKeyJkt: bundle.device_key_jkt, fetchKeyExpiresAt: new Date(exp).toISOString(), verifier: policy.verifier.name, nonce: m.nonce,
   };
 }
+
+/** Placeholder roots for a policy that skips the hardware check (PoC): never read when `hardwareCheck` is "skip-poc". */
+export const pocPolicy = (now?: () => number): AttestationPolicy => ({
+  roots: { listSigner: { kty: "EC", crv: "P-256", x: "", y: "" } }, approvedList: "", verifier: unavailableVerifier,
+  requireNonDebug: false, hardwareCheck: "skip-poc", ...(now ? { now } : {}),
+});
 
 /** Stands in until a device-side TDX/vTPM verifier exists: refuses everything, by name. */
 export const unavailableVerifier: EvidenceVerifier = {
